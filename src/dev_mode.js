@@ -179,6 +179,7 @@ function createDomShell() {
         <span id="devStepPill" class="dev-step-pill">0 / 0</span>
         <button id="devNextStepBtn" class="dev-btn" type="button" title="Шаг вперёд (→)">Вперёд ▶</button>
         <button id="devSandboxBtn" class="dev-btn dev-btn-gold" type="button">🏠 Песочница</button>
+        <a class="dev-btn" href="./penthouse-3d.html" target="_blank" rel="noopener" style="text-decoration:none;">📐 3D</a>
       </div>
 
       <div class="dev-nav-row">

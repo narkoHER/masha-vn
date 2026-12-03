@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=4.0";
-import { FxEngine } from "./fx.js?v=4.0";
+import { sound } from "./audio.js?v=5.1";
+import { FxEngine } from "./fx.js?v=5.1";
 import {
   ITEMS_CATALOG,
   CLUES_CATALOG,
@@ -9,8 +9,8 @@ import {
   countExploredSandboxGoals,
   getHotspotSequence,
   buildPostPhoneUnlockSequence
-} from "../scripts/sandbox/penthouse_free_roam.js?v=4.0";
-import { buildFullStoryScript } from "../scripts/story/index.js?v=4.0";
+} from "../scripts/sandbox/penthouse_free_roam.js?v=5.1";
+import { buildFullStoryScript } from "../scripts/story/index.js?v=5.1";
 
 // Условная подгрузка полифилла Popover API строго по современному стандарту
 let popoverReadyPromise = Promise.resolve();
@@ -53,7 +53,7 @@ function isStoryCgBg(bgPath) {
   return normalizeDevGameRel(bgPath).startsWith("story/");
 }
 
-const ASSET_BUILD_VERSION = "4.0";
+const ASSET_BUILD_VERSION = "5.1";
 
 function withDevVersion(rawPath) {
   if (!rawPath) return rawPath;
@@ -96,6 +96,7 @@ let fullTargetText = "";
 
 let mcPhoneActiveTab = "scales";
 let mcActiveChatId = null;
+let mcExpandedClueId = null;
 let mashaActiveChatId = null;
 let pinBuffer = "";
 let pendingPostPhoneSequence = false;
@@ -106,6 +107,18 @@ const deferredToasts = [];
 
 // ==================== TELEGRAM MINI APP SAFE-AREA & CLOUD SYNC ====================
 const tg = window.Telegram?.WebApp || null;
+let tgBackButtonBound = false;
+
+function syncTelegramBackButton() {
+  if (!tg?.BackButton) return;
+  try {
+    if (isAnyModalDialogOpen()) {
+      tg.BackButton.show();
+    } else {
+      tg.BackButton.hide();
+    }
+  } catch {}
+}
 
 function initTelegramMiniApp() {
   if (!tg) return;
@@ -113,12 +126,24 @@ function initTelegramMiniApp() {
     tg.ready();
     tg.expand();
     tg.disableVerticalSwipes?.();
-    tg.setHeaderColor?.("#08090e");
-    tg.setBackgroundColor?.("#08090e");
+    tg.setHeaderColor?.("#090a0f");
+    tg.setBackgroundColor?.("#090a0f");
     syncTelegramSafeAreas();
     tg.onEvent?.("safeAreaChanged", syncTelegramSafeAreas);
     tg.onEvent?.("contentSafeAreaChanged", syncTelegramSafeAreas);
     tg.onEvent?.("viewportChanged", syncTelegramSafeAreas);
+    if (!tgBackButtonBound && tg.BackButton?.onClick) {
+      tgBackButtonBound = true;
+      tg.BackButton.onClick(() => {
+        const openDialogs = Array.from(document.querySelectorAll("dialog[open]"));
+        const topDialog = openDialogs[openDialogs.length - 1];
+        if (topDialog) {
+          sound.play("tap");
+          closeModalDialog(topDialog);
+        }
+      });
+    }
+    syncTelegramBackButton();
   } catch {}
 }
 
@@ -411,15 +436,13 @@ const dom = {
   titleSoundBtn: document.getElementById("titleSoundBtn"),
   btnContinue: document.getElementById("btnContinue"),
   continueMeta: document.getElementById("continueMeta"),
+  titleSecondaryRow: document.getElementById("titleSecondaryRow"),
+  btnOpenEpisodes: document.getElementById("btnOpenEpisodes"),
   btnNewGame: document.getElementById("btnNewGame"),
-  btnResetTitle: document.getElementById("btnResetTitle"),
 
   hudLocationBadge: document.getElementById("hudLocationBadge"),
   btnMcPhone: document.getElementById("btnMcPhone"),
   phoneUnreadDot: document.getElementById("phoneUnreadDot"),
-  btnSound: document.getElementById("btnSound"),
-  btnMotion: document.getElementById("btnMotion"),
-  btnCleanFrame: document.getElementById("btnCleanFrame"),
   btnMenu: document.getElementById("btnMenu"),
 
   stageViewport: document.getElementById("stageViewport"),
@@ -442,10 +465,6 @@ const dom = {
   incomingMsgSender: document.getElementById("incomingMsgSender"),
   incomingMsgBody: document.getElementById("incomingMsgBody"),
 
-  sandboxBanner: document.getElementById("sandboxBanner"),
-  sandboxRoomTitle: document.getElementById("sandboxRoomTitle"),
-  sandboxTimeSwitch: document.getElementById("sandboxTimeSwitch"),
-  sandboxGoalCounter: document.getElementById("sandboxGoalCounter"),
   hotspotLayer: document.getElementById("hotspotLayer"),
   queensSpreadOverlay: document.getElementById("queensSpreadOverlay"),
   queensSpreadKicker: document.getElementById("queensSpreadKicker"),
@@ -470,20 +489,22 @@ const dom = {
   speakerAvatarWrap: document.getElementById("speakerAvatarWrap"),
   speakerAvatarSprite: document.getElementById("speakerAvatarSprite"),
   speakerAvatarFallback: document.getElementById("speakerAvatarFallback"),
+  speakerAccentBar: document.getElementById("speakerAccentBar"),
   speakerName: document.getElementById("speakerName"),
-  speakerRoleTag: document.getElementById("speakerRoleTag"),
+  btnDialogueHistory: document.getElementById("btnDialogueHistory"),
+  btnDialogueClean: document.getElementById("btnDialogueClean"),
   dialogueText: document.getElementById("dialogueText"),
 
   roomNav: document.getElementById("roomNav"),
+  sandboxProgressPill: document.getElementById("sandboxProgressPill"),
   roomTabs: document.getElementById("roomTabs"),
-  btnQuickSleep: document.getElementById("btnQuickSleep"),
 
-  // Модальные окна
+  // Модальные окна и нижние шторки
   nameDialog: document.getElementById("nameDialog"),
   nameForm: document.getElementById("nameForm"),
   playerNameInput: document.getElementById("playerNameInput"),
 
-  scalesTutorialDialog: document.getElementById("scalesTutorialDialog"),
+  episodesDialog: document.getElementById("episodesDialog"),
 
   mcPhoneDialog: document.getElementById("mcPhoneDialog"),
   mcPhoneClock: document.getElementById("mcPhoneClock"),
@@ -499,14 +520,6 @@ const dom = {
   mashaHeaderTitle: document.getElementById("mashaHeaderTitle"),
   mashaMessengerBody: document.getElementById("mashaMessengerBody"),
 
-  clueDetailDialog: document.getElementById("clueDetailDialog"),
-  clueDetailTag: document.getElementById("clueDetailTag"),
-  clueDetailTitle: document.getElementById("clueDetailTitle"),
-  clueDetailImageWrap: document.getElementById("clueDetailImageWrap"),
-  clueDetailImg: document.getElementById("clueDetailImg"),
-  clueDetailSummary: document.getElementById("clueDetailSummary"),
-  clueDetailNote: document.getElementById("clueDetailNote"),
-
   confirmSleepDialog: document.getElementById("confirmSleepDialog"),
   confirmSleepSummary: document.getElementById("confirmSleepSummary"),
   btnConfirmSleepNow: document.getElementById("btnConfirmSleepNow"),
@@ -518,6 +531,7 @@ const dom = {
   btnMenuSoundToggle: document.getElementById("btnMenuSoundToggle"),
   btnTextSpeedToggle: document.getElementById("btnTextSpeedToggle"),
   btnMenuMotionToggle: document.getElementById("btnMenuMotionToggle"),
+  btnMenuEpisodes: document.getElementById("btnMenuEpisodes"),
   btnReturnTitle: document.getElementById("btnReturnTitle"),
   btnResetProgressMenu: document.getElementById("btnResetProgressMenu"),
 
@@ -578,6 +592,7 @@ function openModalDialog(dialogEl) {
   if (!dialogEl || dialogEl.open) return;
   dialogEl.removeAttribute("data-closing");
   dialogEl.showModal();
+  syncTelegramBackButton();
 }
 
 function closeModalDialog(dialogEl) {
@@ -590,6 +605,15 @@ function closeModalDialog(dialogEl) {
 function setupDialogs() {
   const supportsClosedBy = "closedBy" in HTMLDialogElement.prototype;
   const allDialogs = document.querySelectorAll("dialog.vn-dialog");
+  const isOutsideDialog = (e, dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
 
   allDialogs.forEach((dialog) => {
     dialog.addEventListener("cancel", (event) => {
@@ -599,16 +623,15 @@ function setupDialogs() {
 
     // Fallback light-dismiss для браузеров без нативной поддержки closedby="any"
     if (!supportsClosedBy && dialog.getAttribute("closedby") === "any") {
-      dialog.addEventListener("click", (event) => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        const isDialogContent =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (isDialogContent) return;
-        closeModalDialog(dialog);
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (event) => {
+        pressedOutside = isOutsideDialog(event, dialog);
+      });
+      dialog.addEventListener("pointerup", (event) => {
+        if (pressedOutside && isOutsideDialog(event, dialog)) {
+          closeModalDialog(dialog);
+        }
+        pressedOutside = false;
       });
     }
 
@@ -623,6 +646,8 @@ function setupDialogs() {
         renderSandboxRoom(state.sandbox.currentRoom);
         startEphemeralSequence(buildPostPhoneUnlockSequence());
       }
+
+      syncTelegramBackButton();
 
       if (!isAnyModalDialogOpen()) {
         setTimeout(flushDeferredToasts, 140);
@@ -693,10 +718,19 @@ function flushDeferredToasts() {
   });
 }
 
-function renderPopoverToast(message) {
+function layoutActiveToasts() {
   if (!dom.toastRegion) return;
+  const active = dom.toastRegion.querySelectorAll(".vn-toast[popover]:not([data-closing])");
+  active.forEach((el, idx) => {
+    el.style.setProperty("--toast-idx", String(idx));
+  });
+}
 
-  // Ограничиваем одновременно до 3 компактных тостов внутри #appRoot
+async function renderPopoverToast(message) {
+  if (!dom.toastRegion) return;
+  await popoverReadyPromise;
+
+  // Ограничиваем одновременно до 3 компактных тостов
   const active = dom.toastRegion.querySelectorAll(".vn-toast:not([data-closing])");
   if (active.length >= 3) {
     dismissToastElement(active[0]);
@@ -735,16 +769,36 @@ function renderPopoverToast(message) {
   toastEl.append(labelSpan, closeBtn);
   dom.toastRegion.appendChild(toastEl);
 
-  requestAnimationFrame(() => {
-    toastEl.classList.add("is-open");
-  });
+  let usedPopover = false;
+  if (typeof toastEl.showPopover === "function") {
+    try {
+      toastEl.setAttribute("popover", "manual");
+      closeBtn.setAttribute("popovertarget", toastId);
+      closeBtn.setAttribute("popovertargetaction", "hide");
+      toastEl.showPopover();
+      usedPopover = true;
+    } catch {
+      toastEl.removeAttribute("popover");
+      closeBtn.removeAttribute("popovertarget");
+      closeBtn.removeAttribute("popovertargetaction");
+    }
+  }
+
+  if (usedPopover) {
+    layoutActiveToasts();
+  } else {
+    toastEl.classList.add("is-fallback-toast");
+    requestAnimationFrame(() => {
+      toastEl.classList.add("is-open");
+    });
+  }
 
   announceForScreenReader(message);
 
   let timerId = null;
   const startTimer = () => {
     clearTimeout(timerId);
-    timerId = setTimeout(() => dismissToastElement(toastEl), 3600);
+    timerId = setTimeout(() => dismissToastElement(toastEl), 3400);
   };
   const pauseTimer = () => clearTimeout(timerId);
 
@@ -772,18 +826,33 @@ function restoreFocusFromToast(toastEl) {
     remainingCloseBtns[remainingCloseBtns.length - 1].focus({ preventScroll: true });
     return;
   }
-  if (!dom.dialogueBox.hidden) {
+  if (dom.dialogueBox && !dom.dialogueBox.hidden) {
     dom.dialogueBox.focus({ preventScroll: true });
   } else {
-    dom.btnMcPhone.focus({ preventScroll: true });
+    dom.btnMcPhone?.focus({ preventScroll: true });
   }
 }
 
 function dismissToastElement(toastEl) {
   if (!toastEl || !toastEl.isConnected || toastEl.hasAttribute("data-closing")) return;
+  restoreFocusFromToast(toastEl);
+
+  if (toastEl.hasAttribute("popover") && typeof toastEl.hidePopover === "function") {
+    closeTopLayer(toastEl, () => {
+      try {
+        if (toastEl.matches(":popover-open")) {
+          toastEl.hidePopover();
+        }
+      } catch {}
+      toastEl.remove();
+      layoutActiveToasts();
+    });
+    layoutActiveToasts();
+    return;
+  }
+
   toastEl.setAttribute("data-closing", "");
   toastEl.classList.remove("is-open");
-  restoreFocusFromToast(toastEl);
   setTimeout(() => {
     toastEl.remove();
   }, 220);
@@ -850,10 +919,10 @@ const scriptApi = {
 
     setPhoneUnread(true);
 
-    // 15-секундный онбординг при первом изменении статов в Intro_1
+    // Короткий ненавязчивый тост при первом изменении статов вместо тяжёлого окна обучения
     if (!state.tutorialsSeen.scales || (opts.triggerOnboarding && !state.tutorialsSeen.scales)) {
       state.tutorialsSeen.scales = true;
-      openModalDialog(dom.scalesTutorialDialog);
+      enqueueToast("Выбор влияет на характер и отношения • См. смартфон");
     }
 
     toastMessages.forEach((msg) => enqueueToast(msg));
@@ -880,7 +949,7 @@ function syncSoundUi() {
   const pressedVal = isUnmuted ? "true" : "false";
   const label = isUnmuted ? "Выключить звук" : "Включить звук";
 
-  [dom.titleSoundBtn, dom.btnSound].forEach((btn) => {
+  [dom.titleSoundBtn].forEach((btn) => {
     if (!btn) return;
     btn.setAttribute("aria-pressed", pressedVal);
     btn.setAttribute("aria-label", label);
@@ -915,16 +984,7 @@ function isMotionDisabled() {
 
 function syncMotionUi() {
   const paused = Boolean(prefs.motionPaused);
-  dom.appRoot.classList.toggle("motion-paused", paused);
-
-  if (dom.btnMotion) {
-    // По спецификации доступности: меняем aria-label между Pause/Play без aria-pressed
-    dom.btnMotion.dataset.motionPaused = paused ? "true" : "false";
-    dom.btnMotion.setAttribute(
-      "aria-label",
-      paused ? "Возобновить анимацию кадра" : "Приостановить анимацию кадра"
-    );
-  }
+  dom.appRoot?.classList.toggle("motion-paused", paused);
 
   if (dom.btnMenuMotionToggle) {
     dom.btnMenuMotionToggle.textContent = paused ? "На паузе" : "Активна";
@@ -943,9 +1003,13 @@ function toggleMotionPaused() {
 }
 
 function setCleanFrame(active) {
-  dom.appRoot.classList.toggle("clean-frame", active);
-  dom.btnCleanFrame.setAttribute("aria-pressed", active ? "true" : "false");
-  dom.cleanFrameHint.hidden = !active;
+  dom.appRoot?.classList.toggle("clean-frame", active);
+  if (dom.btnDialogueClean) {
+    dom.btnDialogueClean.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  if (dom.cleanFrameHint) {
+    dom.cleanFrameHint.hidden = !active;
+  }
 }
 
 // ==================== ВИЗУАЛЬНАЯ СЦЕНА (ФОН, ВИДЕО KLING 2.5, КАМЕРА, СПРАЙТ) ====================
@@ -1339,23 +1403,36 @@ function applyIncomingCard(cardData) {
   dom.incomingMsgOverlay.hidden = false;
 }
 
-function applyPortraitAvatar(role, mood) {
+function applyPortraitAvatar(role, mood, speakerText = "") {
   lastRenderRole = role || "";
   lastPortraitMood = mood || "";
-  // По GDD портрет Маши и Коменданта не дублируется в диалоговом окне
-  if (!mood || role === "narrator" || role === "masha" || role === "komendant") {
-    lastAvatarPath = role === "masha" ? "./assets/characters/masha/masha_avatar.webp" : "";
+  const isHero = role === "mc" || role === "mct";
+  const isRemoteVoice = /(телефон|домофон|из-за|из ванной)/i.test(String(speakerText || ""));
+
+  // Показываем портрет-эмоцию только для Артёма (от 1-го лица) и голосов по телефону/домофону/за дверью
+  if (!isHero && !isRemoteVoice) {
+    lastAvatarPath = "";
     lastAvatarHiddenByGdd = true;
     dom.speakerAvatarWrap.hidden = true;
+    if (dom.speakerAccentBar) dom.speakerAccentBar.hidden = false;
     return;
   }
 
   lastAvatarHiddenByGdd = false;
   dom.speakerAvatarWrap.hidden = false;
+  if (dom.speakerAccentBar) dom.speakerAccentBar.hidden = true;
   const spriteEl = dom.speakerAvatarSprite;
   const monoEl = dom.speakerAvatarFallback;
   monoEl.hidden = true;
   spriteEl.hidden = false;
+
+  if (role === "masha") {
+    lastAvatarPath = "./assets/characters/masha/masha_avatar.webp";
+    spriteEl.style.backgroundImage = `url("${withDevVersion(lastAvatarPath)}")`;
+    spriteEl.style.backgroundSize = "cover";
+    spriteEl.style.backgroundPosition = "center";
+    return;
+  }
 
   if (mood === "katya_glow" || (role === "katya" && state.flags?.katya_makeover_stage >= 1)) {
     lastAvatarPath = "./assets/characters/katya/katya_glow_avatar.webp";
@@ -1420,10 +1497,9 @@ function renderDialogueLine(step) {
 
   dom.dialogueBox.dataset.role = role;
   dom.speakerName.textContent = speakerText;
-  dom.speakerRoleTag.hidden = role !== "mct";
   dom.speakerRow.hidden = false;
 
-  applyPortraitAvatar(role, step.portraitMood);
+  applyPortraitAvatar(role, step.portraitMood, speakerText);
 
   // Сохраняем реплику в историю (без дублирования подряд при перезагрузке)
   const lastEntry = state.backlog[state.backlog.length - 1];
@@ -1809,11 +1885,10 @@ function runCurrentStoryStep() {
 
   state.cardGameActive = false;
   if (dom.queensSpreadOverlay) dom.queensSpreadOverlay.hidden = true;
-  dom.roomNav.hidden = true;
-  dom.hotspotLayer.hidden = true;
-  dom.sandboxBanner.hidden = true;
-  dom.roomPropsLayer.hidden = true;
-  dom.epilogueBar.hidden = true;
+  if (dom.roomNav) dom.roomNav.hidden = true;
+  if (dom.hotspotLayer) dom.hotspotLayer.hidden = true;
+  if (dom.roomPropsLayer) dom.roomPropsLayer.hidden = true;
+  if (dom.epilogueBar) dom.epilogueBar.hidden = true;
   dom.gameScreen.classList.remove("is-inspecting-spot");
 
   applyStepPresentation(step);
@@ -1895,6 +1970,7 @@ function handleAdvanceAction() {
 function enterPenthouseSandbox(roomId = "living") {
   state.mode = "sandbox";
   state.sandbox.currentRoom = SANDBOX_ROOMS[roomId] ? roomId : "living";
+  state.sandbox.worldTime = "rain_evening";
   ephemeralQueue = [];
   activeChoices = null;
 
@@ -1908,7 +1984,6 @@ function enterPenthouseSandbox(roomId = "living") {
   dom.vnBottomPanel.hidden = true;
   dom.roomNav.hidden = false;
   dom.hotspotLayer.hidden = false;
-  dom.sandboxBanner.hidden = false;
   dom.roomPropsLayer.hidden = false;
   dom.gameScreen.classList.remove("is-inspecting-spot");
 
@@ -2132,18 +2207,10 @@ function launchQueensCardGame() {
 function renderSandboxRoom(roomId) {
   const room = SANDBOX_ROOMS[roomId] || SANDBOX_ROOMS.living;
   state.sandbox.currentRoom = room.id;
-  if (!state.sandbox.worldTime) {
-    state.sandbox.worldTime = "rain_evening";
-  }
-  const tKey = state.sandbox.worldTime;
-  const timeStampMap = {
-    rain_evening: "22:25",
-    night_clear: "01:42",
-    dawn_mist: "05:20",
-    morning_sun: "07:35"
-  };
+  const tKey = "rain_evening";
+  state.sandbox.worldTime = tKey;
   const baseLocName = room.locationBadge.split("•")[0].trim();
-  const syncedBadge = `${baseLocName} • ${timeStampMap[tKey] || "22:25"}`;
+  const syncedBadge = `${baseLocName} • 22:25`;
   state.location = syncedBadge;
   dom.hudLocationBadge.textContent = syncedBadge;
 
@@ -2153,19 +2220,18 @@ function renderSandboxRoom(roomId) {
   state.lastFxShader = fxMode;
   fxEngine?.setMode(state.lastFxShader);
 
-  if (dom.sandboxTimeSwitch) {
-    dom.sandboxTimeSwitch.querySelectorAll("[data-world-time]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.worldTime === tKey);
-    });
-  }
-
   const goalsDone = countExploredSandboxGoals(state);
-  dom.sandboxRoomTitle.textContent = `${room.emoji || ""} ${room.title}`.trim();
-  dom.sandboxGoalCounter.textContent = `${goalsDone} / 4`;
+  if (dom.sandboxProgressPill) {
+    const ready = goalsDone >= 4;
+    dom.sandboxProgressPill.classList.toggle("is-ready", ready);
+    dom.sandboxProgressPill.textContent = ready
+      ? "Все 4 зоны осмотрены • Лечь спать →"
+      : `Осмотрено зон: ${goalsDone} / 4`;
+  }
 
   dom.roomPropsLayer.innerHTML = "";
 
-  // Вписанные в интерьер подсвеченные интерактивные предметы (без громоздких плашек)
+  // Деликатные световые маячки поверх интерьера (без наклеенных дубль-стикеров)
   dom.hotspotLayer.innerHTML = "";
   (room.hotspots || []).forEach((spot) => {
     const inspected =
@@ -2177,17 +2243,20 @@ function renderSandboxRoom(roomId) {
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `hotspot-object-btn${inspected ? " is-inspected" : ""}${spot.isExit ? " is-exit" : ""}`;
+    btn.className = `hotspot-beacon-btn${inspected ? " is-inspected" : ""}${spot.isExit ? " is-exit" : ""}`;
     btn.style.left = `${spot.x}%`;
     btn.style.top = `${spot.y}%`;
     btn.setAttribute("aria-label", spot.label);
 
-    const visualInner = spot.imgSrc
-      ? `<img class="hotspot-object-cutout" src="${withDevVersion(spot.imgSrc)}" alt="" width="88" height="88" loading="lazy" decoding="async" />`
-      : `<span class="hotspot-object-beacon" aria-hidden="true"><svg class="icon-svg-sm" viewBox="0 0 24 24">${getHotspotSvg(spot.icon)}</svg></span>`;
+    const coreContent = inspected
+      ? '<svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>'
+      : "";
 
     btn.innerHTML = `
-      <span class="hotspot-object-visual">${visualInner}</span>
+      <span class="hotspot-beacon" aria-hidden="true">
+        <span class="hotspot-beacon-ring"></span>
+        <span class="hotspot-beacon-core">${coreContent}</span>
+      </span>
       <span class="hotspot-object-tag">${spot.shortTag || spot.label}</span>
     `;
     btn.addEventListener("click", (ev) => {
@@ -2197,7 +2266,7 @@ function renderSandboxRoom(roomId) {
     dom.hotspotLayer.appendChild(btn);
   });
 
-  // Смайл + текст вкладки 4 комнат снизу
+  // Чистые названия 4 комнат без системных эмодзи
   dom.roomTabs.innerHTML = "";
   Object.values(SANDBOX_ROOMS).forEach((r) => {
     const tab = document.createElement("button");
@@ -2206,7 +2275,8 @@ function renderSandboxRoom(roomId) {
     tab.className = `room-tab-btn${isCurrent ? " active" : ""}`;
     tab.setAttribute("aria-pressed", isCurrent ? "true" : "false");
     const hasUnseen = !isRoomFullyExplored(r.id);
-    tab.innerHTML = `${r.shortLabel}${hasUnseen ? '<span class="room-tab-dot" aria-hidden="true"></span>' : ""}`;
+    const cleanLabel = r.shortLabel.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+    tab.innerHTML = `${cleanLabel}${hasUnseen ? '<span class="room-tab-dot" aria-hidden="true"></span>' : ""}`;
     tab.addEventListener("click", () => {
       if (r.id === state.sandbox.currentRoom) return;
       sound.play("tap");
@@ -2282,8 +2352,9 @@ function getArchetypeSummary() {
 }
 
 function openMcSmartphone(initialTab = mcPhoneActiveTab) {
-  mcPhoneActiveTab = initialTab;
+  mcPhoneActiveTab = ["scales", "chats", "clues"].includes(initialTab) ? initialTab : "scales";
   mcActiveChatId = null;
+  mcExpandedClueId = null;
   setPhoneUnread(false);
 
   const clockMatch = (state.location || "").match(/\d{2}:\d{2}/);
@@ -2300,6 +2371,20 @@ function updateMcPhoneTabButtons() {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", active ? "true" : "false");
   });
+}
+
+function getContactAvatarUrl(contactId) {
+  if (contactId === "katya") {
+    return withDevVersion(
+      state.flags?.katya_makeover_stage >= 1
+        ? "./assets/characters/katya/katya_glow_avatar.webp"
+        : "./assets/characters/katya/katya_avatar.webp"
+    );
+  }
+  if (contactId === "lenka") {
+    return withDevVersion("./assets/characters/lenka/lenka_avatar.webp");
+  }
+  return withDevVersion("./assets/characters/masha/masha_avatar.webp");
 }
 
 function renderMcPhoneContent() {
@@ -2323,12 +2408,27 @@ function renderMcPhoneContent() {
     }
 
     container.innerHTML = `
-      <div class="scale-card">
-        <div class="scale-card-head">
-          <span class="scale-card-title">Близость с Машей</span>
-          <span class="scale-card-badge">Уровень ${state.masha.stars} из 5</span>
+      <div class="relation-card">
+        <div class="relation-card-top">
+          <img class="relation-avatar" src="${getContactAvatarUrl("masha")}" alt="Маша" width="44" height="44" />
+          <div class="relation-main">
+            <div class="scale-card-head">
+              <span class="scale-card-title">Маша</span>
+              <span class="scale-card-badge">★ ${state.masha.stars} / 5</span>
+            </div>
+            <div class="stars-row" aria-label="Звёзд близости: ${state.masha.stars} из 5">${starsSvgHtml}</div>
+          </div>
         </div>
-        <div class="stars-row" aria-label="Звёзд близости: ${state.masha.stars} из 5">${starsSvgHtml}</div>
+        <div class="scale-card-head">
+          <span class="scale-card-desc">Доверие: ${state.masha.loyalty} ед.</span>
+          <span class="scale-card-desc">Риск: ${state.risk} ед.</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill loyalty" style="width: ${loyaltyPct}%"></div>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill risk" style="width: ${riskPct}%"></div>
+        </div>
         <p class="scale-card-desc">
           ${
             state.masha.stars >= 1
@@ -2336,6 +2436,32 @@ function renderMcPhoneContent() {
               : "Двенадцать лет разлуки только позади — Маша привыкает видеть в вас взрослого человека."
           }
         </p>
+      </div>
+
+      <div class="relation-card">
+        <div class="relation-card-top">
+          <img class="relation-avatar" src="${getContactAvatarUrl("katya")}" alt="Катя" width="44" height="44" />
+          <div class="relation-main">
+            <div class="scale-card-head">
+              <span class="scale-card-title">Катя</span>
+              <span class="scale-card-badge">${state.relations.katya > 0 ? "Тёплая связь" : "Союзница"}</span>
+            </div>
+            <p class="scale-card-desc">Проверяет архив канцелярии по делу отца.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relation-card">
+        <div class="relation-card-top">
+          <img class="relation-avatar" src="${getContactAvatarUrl("lenka")}" alt="Ленка" width="44" height="44" />
+          <div class="relation-main">
+            <div class="scale-card-head">
+              <span class="scale-card-title">Ленка</span>
+              <span class="scale-card-badge">${state.flags.lenka_met ? "Знакомы" : "Подруга Маши"}</span>
+            </div>
+            <p class="scale-card-desc">${state.flags.lenka_met ? "С порога проверяет вас на прочность и задаёт неудобные вопросы." : "Лучшая подруга Маши — хищный характер без тормозов."}</p>
+          </div>
+        </div>
       </div>
 
       <div class="scale-card">
@@ -2353,36 +2479,6 @@ function renderMcPhoneContent() {
           <span class="pendulum-thumb" style="left: ${pendulumPct}%"></span>
         </div>
         <p class="scale-card-desc">${arch.desc}</p>
-      </div>
-
-      <div class="scale-card">
-        <div class="scale-card-head">
-          <span class="scale-card-title">Доверие Маши</span>
-          <span class="scale-card-badge">${state.masha.loyalty} ед.</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill loyalty" style="width: ${loyaltyPct}%"></div>
-        </div>
-        <p class="scale-card-desc">Определяет, насколько открыто и тепло Маша реагирует в личные моменты.</p>
-      </div>
-
-      <div class="scale-card">
-        <div class="scale-card-head">
-          <span class="scale-card-title">Риск и искушение</span>
-          <span class="scale-card-badge">${state.risk} ед.</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill risk" style="width: ${riskPct}%"></div>
-        </div>
-        <p class="scale-card-desc">Смелые тайные поступки открывают закрытые ракурсы, но повышают шанс прокола.</p>
-      </div>
-
-      <div class="scale-card">
-        <div class="scale-card-head">
-          <span class="scale-card-title">Связь с Катей</span>
-          <span class="scale-card-badge">${state.relations.katya > 0 ? "Тёплая связь" : "Дружеская"}</span>
-        </div>
-        <p class="scale-card-desc">Ваша союзница в интернате проверяет архив канцелярии по делу отца.</p>
       </div>
     `;
     return;
@@ -2444,13 +2540,18 @@ function renderMcPhoneContent() {
       card.type = "button";
       card.className = "chat-thread-btn";
       card.innerHTML = `
-        <div class="thread-top">
-          <span class="thread-name">${formatText(thread.title)}</span>
-          <span class="thread-sub">${lastMsg ? lastMsg.time : "пусто"}</span>
+        <div class="chat-thread-row">
+          <img class="chat-thread-avatar" src="${getContactAvatarUrl(thread.id)}" alt="" width="38" height="38" />
+          <div class="thread-content">
+            <div class="thread-top">
+              <span class="thread-name">${formatText(thread.title)}</span>
+              <span class="thread-sub">${lastMsg ? lastMsg.time : "пусто"}</span>
+            </div>
+            <p class="thread-preview">${
+              lastMsg ? formatText(lastMsg.text) : "Текстовых сообщений пока не поступало."
+            }</p>
+          </div>
         </div>
-        <p class="thread-preview">${
-          lastMsg ? formatText(lastMsg.text) : "Текстовых сообщений пока не поступало."
-        }</p>
       `;
       card.addEventListener("click", () => {
         mcActiveChatId = thread.id;
@@ -2465,7 +2566,7 @@ function renderMcPhoneContent() {
   if (mcPhoneActiveTab === "clues") {
     const clueHead = document.createElement("p");
     clueHead.className = "section-subhead";
-    clueHead.textContent = `Зацепки и наблюдения (${state.clues.length} / ${Object.keys(CLUES_CATALOG).length})`;
+    clueHead.textContent = `Зацепки и досье (${state.clues.length} / ${Object.keys(CLUES_CATALOG).length})`;
     container.appendChild(clueHead);
 
     if (state.clues.length === 0) {
@@ -2477,17 +2578,41 @@ function renderMcPhoneContent() {
       state.clues.forEach((clueId) => {
         const clue = CLUES_CATALOG[clueId];
         if (!clue) return;
+        const expanded = mcExpandedClueId === clue.id;
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "clue-item-card";
+        card.className = "clue-accordion-card";
+        card.setAttribute("aria-expanded", expanded ? "true" : "false");
+
+        const thumbHtml = clue.image
+          ? `<img class="clue-thumb" src="${withDevVersion(clue.image)}" alt="" width="54" height="54" loading="lazy" decoding="async" />`
+          : "";
+
         card.innerHTML = `
-          <div class="thread-top">
-            <span class="thread-name">${clue.title}</span>
-            <span class="thread-sub">${clue.tag}</span>
+          <div class="clue-card-row">
+            ${thumbHtml}
+            <div class="thread-content">
+              <div class="thread-top">
+                <span class="thread-name">${clue.title}</span>
+                <span class="thread-sub">${clue.tag}</span>
+              </div>
+              <p class="thread-preview">${clue.summary}</p>
+            </div>
           </div>
-          <p class="thread-preview">${clue.summary}</p>
+          ${
+            expanded
+              ? `<div class="clue-accordion-detail">
+                  <p>${clue.summary}</p>
+                  ${clue.detail ? `<p class="clue-accordion-note">${clue.detail}</p>` : ""}
+                </div>`
+              : ""
+          }
         `;
-        card.addEventListener("click", () => openClueDetailModal(clue));
+        card.addEventListener("click", () => {
+          sound.play("tap");
+          mcExpandedClueId = expanded ? null : clue.id;
+          renderMcPhoneContent();
+        });
         container.appendChild(card);
       });
     }
@@ -2511,53 +2636,7 @@ function renderMcPhoneContent() {
       `;
       container.appendChild(card);
     });
-    return;
   }
-
-  if (mcPhoneActiveTab === "log") {
-    if (state.toastHistory.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-note";
-      empty.textContent = "Здесь сохраняются все пост-отклики ваших решений.";
-      container.appendChild(empty);
-      return;
-    }
-
-    state.toastHistory.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "scale-card";
-      row.innerHTML = `
-        <div class="scale-card-head">
-          <span class="scale-card-title">${item.text}</span>
-          <span class="scale-card-badge">${item.time}</span>
-        </div>
-      `;
-      container.appendChild(row);
-    });
-  }
-}
-
-async function openClueDetailModal(clue) {
-  sound.play("tap");
-  dom.clueDetailTag.textContent = clue.tag || "ЗАЦЕПКА";
-  dom.clueDetailTitle.textContent = clue.title;
-  dom.clueDetailSummary.textContent = clue.summary;
-  dom.clueDetailNote.textContent = clue.detail || "";
-
-  if (clue.image) {
-    const resolved = await resolveAssetUrl(clue.image);
-    if (resolved) {
-      dom.clueDetailImg.src = resolved;
-      dom.clueDetailImg.alt = clue.title;
-      dom.clueDetailImageWrap.hidden = false;
-    } else {
-      dom.clueDetailImageWrap.hidden = true;
-    }
-  } else {
-    dom.clueDetailImageWrap.hidden = true;
-  }
-
-  openModalDialog(dom.clueDetailDialog);
 }
 
 // ==================== ВТОРОЙ РАБОЧИЙ IPHONE МАШИ (PIN: 1408 + 3 ЧАТА) ====================
@@ -2701,11 +2780,19 @@ function renderMashaMessenger() {
 }
 
 // ==================== СИСТЕМНОЕ МЕНЮ И ФИНАЛ ПРОЛОГА ====================
-function openSystemMenu() {
+function openSystemMenu(initialTab = "settings") {
+  const activeTab = initialTab === "history" ? "history" : "settings";
   renderBacklogList();
   syncSoundUi();
   syncMotionUi();
   dom.btnTextSpeedToggle.textContent = prefs.textSpeed === "instant" ? "Мгновенная" : "Плавная";
+  dom.systemMenuDialog.querySelectorAll("[data-menu-tab]").forEach((btn) => {
+    const isTarget = btn.getAttribute("data-menu-tab") === activeTab;
+    btn.classList.toggle("active", isTarget);
+    btn.setAttribute("aria-selected", isTarget ? "true" : "false");
+  });
+  dom.menuHistoryPane.hidden = activeTab !== "history";
+  dom.menuSettingsPane.hidden = activeTab !== "settings";
   openModalDialog(dom.systemMenuDialog);
 }
 
@@ -2811,13 +2898,22 @@ function renderEndingSummary() {
 // ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ (TITLE <-> GAME) ====================
 function refreshTitleButtons() {
   const saved = loadSavedGame();
+  const newGameLabel = dom.btnNewGame?.querySelector("span");
   if (saved) {
     dom.btnContinue.hidden = false;
-    dom.btnResetTitle.hidden = false;
     dom.continueMeta.textContent = `${saved.player?.name || "Артём"} • ${saved.location || "Москва"}`;
+    if (dom.btnNewGame) {
+      dom.btnNewGame.classList.remove("btn-primary");
+      dom.btnNewGame.classList.add("btn-secondary");
+      if (newGameLabel) newGameLabel.textContent = "Новая игра";
+    }
   } else {
     dom.btnContinue.hidden = true;
-    dom.btnResetTitle.hidden = true;
+    if (dom.btnNewGame) {
+      dom.btnNewGame.classList.remove("btn-secondary");
+      dom.btnNewGame.classList.add("btn-primary");
+      if (newGameLabel) newGameLabel.textContent = "Начать историю";
+    }
   }
 }
 
@@ -2969,10 +3065,8 @@ function resumeSavedGame() {
 
 // ==================== СОБЫТИЯ ИНТЕРФЕЙСА И КЛАВИАТУРЫ ====================
 function bindEvents() {
-  dom.titleSoundBtn.addEventListener("click", toggleGlobalSound);
-  dom.btnSound.addEventListener("click", toggleGlobalSound);
-  dom.btnMenuSoundToggle.addEventListener("click", toggleGlobalSound);
-  dom.btnMotion?.addEventListener("click", toggleMotionPaused);
+  dom.titleSoundBtn?.addEventListener("click", toggleGlobalSound);
+  dom.btnMenuSoundToggle?.addEventListener("click", toggleGlobalSound);
   dom.btnMenuMotionToggle?.addEventListener("click", toggleMotionPaused);
   window
     .matchMedia?.("(prefers-reduced-motion: reduce)")
@@ -2984,11 +3078,23 @@ function bindEvents() {
     openModalDialog(dom.nameDialog);
   });
 
-  document.getElementById("titleChapterJump")?.addEventListener("click", (e) => {
+  dom.btnOpenEpisodes?.addEventListener("click", () => {
+    sound.play("tap");
+    openModalDialog(dom.episodesDialog);
+  });
+
+  dom.episodesDialog?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-jump-chapter]");
     if (!btn) return;
+    const targetChapter = btn.getAttribute("data-jump-chapter");
     sound.play("choice");
-    startChapterDirectJump(btn.getAttribute("data-jump-chapter"));
+    closeModalDialog(dom.episodesDialog);
+    if (targetChapter === "Intro_1" && !loadSavedGame()) {
+      dom.playerNameInput.value = state.player?.name || "Артём";
+      openModalDialog(dom.nameDialog);
+    } else {
+      startChapterDirectJump(targetChapter);
+    }
   });
 
   dom.nameForm.addEventListener("submit", (e) => {
@@ -3004,13 +3110,6 @@ function bindEvents() {
     resumeSavedGame();
   });
 
-  dom.btnResetTitle.addEventListener("click", () => {
-    sound.play("tap");
-    clearSavedGame();
-    refreshTitleButtons();
-    enqueueToast("Сохранение очищено");
-  });
-
   // Верхний HUD
   dom.btnMcPhone.addEventListener("click", () => {
     sound.play("tap");
@@ -3018,15 +3117,21 @@ function bindEvents() {
     openMcSmartphone();
   });
 
-  dom.btnCleanFrame.addEventListener("click", (e) => {
+  dom.btnMenu.addEventListener("click", () => {
+    sound.play("tap");
+    openSystemMenu("settings");
+  });
+
+  dom.btnDialogueHistory?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    sound.play("tap");
+    openSystemMenu("history");
+  });
+
+  dom.btnDialogueClean?.addEventListener("click", (e) => {
     e.stopPropagation();
     sound.play("tap");
     setCleanFrame(!dom.appRoot.classList.contains("clean-frame"));
-  });
-
-  dom.btnMenu.addEventListener("click", () => {
-    sound.play("tap");
-    openSystemMenu();
   });
 
   // Клик в любое место экрана сцены листает реплику (или выходит из режима «Чистый кадр»)
@@ -3037,7 +3142,7 @@ function bindEvents() {
     }
     if (
       e.target.closest(
-        "button, a, .queens-spread-overlay, .sandbox-banner-right, .epilogue-bar"
+        "button, a, .queens-spread-overlay, .epilogue-bar"
       )
     ) {
       return;
@@ -3045,18 +3150,6 @@ function bindEvents() {
     if (state.mode === "story" || dom.gameScreen.classList.contains("is-inspecting-spot")) {
       handleAdvanceAction();
     }
-  });
-
-  // Переключатель 4 времён суток в песочнице (синхронизирует освещение всех 4 комнат)
-  dom.sandboxTimeSwitch?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-world-time]");
-    if (!btn) return;
-    e.stopPropagation();
-    state.sandbox.worldTime = btn.dataset.worldTime;
-    sound.play("tap");
-    haptic("light");
-    renderSandboxRoom(state.sandbox.currentRoom);
-    saveGame();
   });
 
   // Продвижение реплик кликом или клавишами Space / Enter / ArrowRight
@@ -3099,6 +3192,7 @@ function bindEvents() {
     btn.addEventListener("click", () => {
       mcPhoneActiveTab = btn.getAttribute("data-mc-tab");
       mcActiveChatId = null;
+      mcExpandedClueId = null;
       sound.play("tap");
       updateMcPhoneTabButtons();
       renderMcPhoneContent();
@@ -3122,8 +3216,9 @@ function bindEvents() {
     renderMashaMessenger();
   });
 
-  // Песочница Intro_4: быстрая кнопка «Лечь» и подтверждение
-  dom.btnQuickSleep.addEventListener("click", () => {
+  // Песочница Intro_4: кнопка подтверждения сна после осмотра всех зон
+  dom.sandboxProgressPill?.addEventListener("click", () => {
+    if (countExploredSandboxGoals(state) < 4) return;
     sound.play("tap");
     openSleepConfirmation();
   });
@@ -3154,6 +3249,12 @@ function bindEvents() {
     savePrefs();
     sound.play("tap");
     dom.btnTextSpeedToggle.textContent = prefs.textSpeed === "instant" ? "Мгновенная" : "Плавная";
+  });
+
+  dom.btnMenuEpisodes?.addEventListener("click", () => {
+    sound.play("tap");
+    closeModalDialog(dom.systemMenuDialog);
+    openModalDialog(dom.episodesDialog);
   });
 
   dom.btnReturnTitle.addEventListener("click", () => {
@@ -3297,7 +3398,7 @@ function installDevBridge() {
       if (!state.flags) state.flags = {};
       state.flags[key] = val;
       if (key === "katya_makeover_stage") {
-        applyPortraitAvatar(lastRenderRole, lastPortraitMood);
+        applyPortraitAvatar(lastRenderRole, lastPortraitMood, lastSpeaker);
       }
       saveGame();
       emitDevUpdate();
@@ -3339,7 +3440,7 @@ function installDevBridge() {
         applyStageVideo(state.lastVideo, state.lastVideoMode);
       }
       if (normalizeDevGameRel(lastAvatarPath) === norm) {
-        applyPortraitAvatar(lastRenderRole, lastPortraitMood);
+        applyPortraitAvatar(lastRenderRole, lastPortraitMood, lastSpeaker);
       }
       if (state.mode === "sandbox") {
         renderSandboxRoom(state.sandbox.currentRoom);
@@ -3419,7 +3520,7 @@ function bootstrap() {
 
   const devParam = new URLSearchParams(window.location.search).get("dev");
   if (devParam === "1" || sessionStorage.getItem("masha_dev_mode") === "1") {
-    import("./dev_mode.js?v=4.0").then((m) => m.initDevUi({ open: true })).catch(() => {});
+    import("./dev_mode.js?v=5.1").then((m) => m.initDevUi({ open: true })).catch(() => {});
   }
 
   document.addEventListener("keydown", (e) => {
@@ -3429,7 +3530,7 @@ function bootstrap() {
       if (document.getElementById("devDirectorPanel")) return;
       e.preventDefault();
       window.__MASHA_DEV_UI_LOADING__ = true;
-      import("./dev_mode.js?v=4.0")
+      import("./dev_mode.js?v=5.1")
         .then((m) => m.initDevUi({ open: true }))
         .finally(() => {
           window.__MASHA_DEV_UI_LOADING__ = false;

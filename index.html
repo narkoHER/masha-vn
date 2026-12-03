@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#08090e" />
+  <meta name="theme-color" content="#090a0f" />
   <title>МАША — Визуальная новелла</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=4.0" />
+  <link rel="stylesheet" href="./styles.css?v=5.1" />
 </head>
 <body>
   <div id="appRoot" class="app-shell">
@@ -23,7 +23,7 @@
         <img
           id="titleCoverImg"
           class="title-cover-img"
-          src="./assets/ui/title_cover.webp?v=4.0"
+          src="./assets/ui/title_cover.webp?v=5.1"
           alt="Маша — вечерняя Москва"
           width="720"
           height="1280"
@@ -34,87 +34,11 @@
       </div>
 
       <div class="title-top-bar">
-        <span class="title-chapter-pill">ЧАСТЬ 1 • ГЛАВЫ 1–4</span>
-        <button
-          id="titleSoundBtn"
-          class="hud-icon-btn"
-          type="button"
-          aria-label="Включить звук"
-          aria-pressed="false"
-          title="Звук"
-        >
-          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 5L6 9H3v6h3l5 4V5z" />
-            <path d="M22 9l-6 6M16 9l6 6" />
-          </svg>
-          <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 5L6 9H3v6h3l5 4V5z" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="title-content">
-        <p class="title-eyebrow">ИНТЕРАКТИВНАЯ ИСТОРИЯ</p>
-        <h1 class="title-logo">МАША</h1>
-        <p class="title-tagline">
-          Двенадцать лет тишины, сломанные отцовские часы и ночные огни тридцать второго этажа.
-        </p>
-
-        <div class="title-actions">
-          <button id="btnContinue" class="btn-luxury btn-primary" type="button" hidden>
-            <span>Продолжить</span>
-            <small id="continueMeta" class="btn-submeta"></small>
-          </button>
-          <button id="btnNewGame" class="btn-luxury btn-primary" type="button">
-            <span>Начать с Главы 1</span>
-          </button>
-          <div id="titleChapterJump" class="title-chapter-jump" role="group" aria-label="Быстрый переход к главе">
-            <button type="button" class="btn-luxury btn-secondary btn-chapter-chip" data-jump-chapter="Ch2_1">
-              <span>Глава 2 • Чужой дом</span>
-            </button>
-            <button type="button" class="btn-luxury btn-secondary btn-chapter-chip" data-jump-chapter="Ch3_1">
-              <span>Глава 3 • Стрелки назад</span>
-            </button>
-            <button type="button" class="btn-luxury btn-secondary btn-chapter-chip" data-jump-chapter="Ch4_1">
-              <span>Глава 4 • Возвращение</span>
-            </button>
-          </div>
-          <button id="btnResetTitle" class="btn-ghost-minimal" type="button" hidden>
-            Сбросить прогресс
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ИГРОВОЙ ЭКРАН 9:16 ==================== -->
-    <main id="gameScreen" class="screen game-screen" aria-label="Сцена новеллы">
-      <!-- Минималистичный 1-рядный верхний HUD (< 12% высоты вьюпорта) -->
-      <header id="hudBar" class="hud-bar">
-        <div class="hud-location" id="hudLocationWrap">
-          <span class="hud-loc-dot" aria-hidden="true"></span>
-          <span id="hudLocationBadge" class="hud-loc-text">ПРОХОДНАЯ • 08:45</span>
-        </div>
-
-        <div class="hud-controls" role="toolbar" aria-label="Управление сценой">
+        <span class="title-eyebrow-top">ОРИГИНАЛЬНАЯ ИСТОРИЯ • ЧАСТЬ 1</span>
+        <div class="title-top-right">
+          <span class="title-age-pill">18+</span>
           <button
-            id="btnMcPhone"
-            class="hud-icon-btn"
-            type="button"
-            aria-label="Смартфон героя (шкалы, чаты, улики)"
-            title="Смартфон"
-          >
-            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-              <path d="M10 5.5h4" />
-              <circle cx="12" cy="18.5" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
-            <span id="phoneUnreadDot" class="hud-unread-dot" hidden aria-hidden="true"></span>
-          </button>
-
-          <button
-            id="btnSound"
+            id="titleSoundBtn"
             class="hud-icon-btn"
             type="button"
             aria-label="Включить звук"
@@ -131,36 +55,60 @@
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
           </button>
+        </div>
+      </div>
 
-          <button
-            id="btnMotion"
-            class="hud-icon-btn"
-            type="button"
-            data-motion-paused="false"
-            aria-label="Приостановить анимацию кадра"
-            title="Анимация кадра"
-          >
-            <svg class="icon-svg icon-motion-pause" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="7" y="5" width="3.5" height="14" rx="1" />
-              <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-            </svg>
-            <svg class="icon-svg icon-motion-play" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5.5v13l10-6.5-10-6.5z" />
-            </svg>
+      <div class="title-content">
+        <h1 class="title-logo">МАША</h1>
+        <p class="title-tagline">
+          Двенадцать лет тишины, сломанные отцовские часы и ночные огни тридцать второго этажа.
+        </p>
+
+        <div class="title-actions">
+          <button id="btnContinue" class="btn-noir btn-primary btn-continue" type="button" hidden>
+            <span class="btn-continue-main">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Продолжить</span>
+            </span>
+            <small id="continueMeta" class="btn-submeta"></small>
           </button>
 
+          <div id="titleSecondaryRow" class="title-secondary-row">
+            <button id="btnOpenEpisodes" class="btn-noir btn-secondary" type="button">
+              <span>Эпизоды</span>
+            </button>
+            <button id="btnNewGame" class="btn-noir btn-primary" type="button">
+              <span>Начать историю</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ИГРОВОЙ ЭКРАН 9:16 ==================== -->
+    <main id="gameScreen" class="screen game-screen" aria-label="Сцена новеллы">
+      <!-- Минималистичный верхний HUD (локация + 2 кнопки) -->
+      <header id="hudBar" class="hud-bar">
+        <div class="hud-location" id="hudLocationWrap">
+          <span id="hudLocationBadge" class="hud-loc-text">Проходная • 08:45</span>
+        </div>
+
+        <div class="hud-controls" role="toolbar" aria-label="Управление сценой">
           <button
-            id="btnCleanFrame"
+            id="btnMcPhone"
             class="hud-icon-btn"
             type="button"
-            aria-label="Чистый кадр (скрыть интерфейс)"
-            aria-pressed="false"
-            title="Чистый кадр"
+            aria-label="Смартфон героя (связи, чаты, досье)"
+            title="Смартфон"
           >
             <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
-              <circle cx="12" cy="12" r="2.8" />
+              <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+              <path d="M10 5.5h4" />
+              <circle cx="12" cy="18.5" r="0.8" fill="currentColor" stroke="none" />
             </svg>
+            <span id="phoneUnreadDot" class="hud-unread-dot" hidden aria-hidden="true"></span>
           </button>
 
           <button
@@ -171,7 +119,7 @@
             title="Меню"
           >
             <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h11" />
+              <path d="M4 7h16M4 12h16M4 17h12" />
             </svg>
           </button>
         </div>
@@ -183,7 +131,7 @@
         <img
           id="stageBgBack"
           class="stage-bg stage-bg-back"
-          src="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=5.1"
           alt=""
           width="720"
           height="1280"
@@ -193,7 +141,7 @@
         <img
           id="stageBg"
           class="stage-bg stage-bg-front"
-          src="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=5.1"
           alt="Иллюстрация сцены"
           width="720"
           height="1280"
@@ -209,7 +157,7 @@
           loop
           playsinline
           preload="auto"
-          poster="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
+          poster="./assets/locations/orphanage/signboard_gates.webp?v=5.1"
           width="720"
           height="1280"
           hidden
@@ -221,10 +169,10 @@
           <p id="stagePlaceholderLabel" class="stage-placeholder-text"></p>
         </div>
 
-        <!-- Слой 2: Интерактивно исчезающие предметы в песочнице Intro_4 -->
+        <!-- Слой 2: Вспомогательный слой реквизита песочницы -->
         <div id="roomPropsLayer" class="room-props-layer" hidden aria-hidden="true"></div>
 
-        <!-- Слой 3: Спрайт персонажа (кофейня / прихожая / парные диалоги) -->
+        <!-- Слой 3: Спрайт персонажа -->
         <div id="spriteLayer" class="sprite-layer" aria-hidden="true">
           <img
             id="stageSprite"
@@ -280,7 +228,7 @@
           </div>
         </figure>
 
-        <!-- Входящее сообщение Кати на экране сцены (Intro_6) -->
+        <!-- Входящее сообщение Кати на экране сцены -->
         <aside id="incomingMsgOverlay" class="incoming-msg-card" hidden aria-label="Входящее сообщение">
           <div class="incoming-msg-head">
             <span class="incoming-msg-badge">ВХОДЯЩЕЕ СООБЩЕНИЕ</span>
@@ -307,27 +255,10 @@
           </div>
         </aside>
 
-        <!-- Ненавязчивый статус песочницы Intro_4 + синхронное время суток -->
-        <div id="sandboxBanner" class="sandbox-banner" hidden>
-          <div class="sandbox-banner-main">
-            <span class="sandbox-banner-kicker">ОСМОТР АПАРТАМЕНТОВ</span>
-            <span id="sandboxRoomTitle" class="sandbox-banner-title">Гостиная</span>
-          </div>
-          <div class="sandbox-banner-right">
-            <div id="sandboxTimeSwitch" class="sandbox-time-switch" role="group" aria-label="Освещение пентхауса">
-              <button type="button" class="time-pill-btn active" data-world-time="rain_evening" title="Вечерний ливень">🌧</button>
-              <button type="button" class="time-pill-btn" data-world-time="night_clear" title="Глубокая ночь 01:42">🌙</button>
-              <button type="button" class="time-pill-btn" data-world-time="dawn_mist" title="Рассвет">🌅</button>
-              <button type="button" class="time-pill-btn" data-world-time="morning_sun" title="Солнечное утро">☀️</button>
-            </div>
-            <span id="sandboxGoalCounter" class="sandbox-banner-count">0 / 4</span>
-          </div>
-        </div>
-
-        <!-- Хотспоты песочницы Intro_4 (вписанные подсвеченные объекты) -->
+        <!-- Хотспоты-маячки песочницы Intro_4 -->
         <div id="hotspotLayer" class="hotspot-layer" hidden></div>
 
-        <!-- Интерактивный расклад «Четыре Королевы» (Intro_5_awake) -->
+        <!-- Интерактивный расклад «Четыре Королевы» (Intro_5) -->
         <section id="queensSpreadOverlay" class="queens-spread-overlay" hidden aria-label="Расклад на Четырёх Королев">
           <div class="queens-spread-header">
             <span id="queensSpreadKicker" class="queens-spread-kicker">НОЧНОЕ ГАДАНИЕ • 01:46</span>
@@ -336,7 +267,7 @@
           </div>
           <div id="queensCardsBoard" class="queens-cards-board"></div>
           <div class="queens-spread-footer">
-            <button id="btnQueensAction" class="btn-luxury btn-primary queens-action-btn" type="button" hidden>
+            <button id="btnQueensAction" class="btn-noir btn-primary queens-action-btn" type="button" hidden>
               Сыграть с Машей на честный ответ
             </button>
           </div>
@@ -347,7 +278,7 @@
           Коснитесь экрана, чтобы вернуть интерфейс
         </div>
 
-        <!-- Неблокирующая плашка финала Части 1 (если окно итогов закрыто кликом мимо) -->
+        <!-- Неблокирующая плашка финала Части 1 -->
         <div id="epilogueBar" class="epilogue-bar" hidden>
           <div class="epilogue-bar-text">
             <span class="epilogue-kicker">ЧАСТЬ 1 ЗАВЕРШЕНА</span>
@@ -361,7 +292,7 @@
         </div>
       </div>
 
-      <!-- Нижний безрамочный кинематографичный слой реплик и выборов -->
+      <!-- Нижняя парящая карточка диалога (Нео-Нуар 50%) и выборы -->
       <section id="vnBottomPanel" class="vn-bottom-panel" aria-label="Диалог и выбор">
         <div id="choiceWrap" class="choice-wrap" hidden>
           <p id="choiceContextQuote" class="choice-context-quote" hidden></p>
@@ -370,13 +301,18 @@
 
         <div id="dialogueBox" class="dialogue-veil" tabindex="0" role="button" aria-label="Следующая реплика">
           <div id="speakerRow" class="speaker-row">
-            <div id="speakerAvatarWrap" class="speaker-avatar-wrap" hidden aria-hidden="true">
-              <div id="speakerAvatarSprite" class="speaker-avatar-sprite"></div>
-              <span id="speakerAvatarFallback" class="speaker-avatar-monogram" hidden></span>
-            </div>
-            <div class="speaker-meta">
+            <div class="speaker-id">
+              <div id="speakerAvatarWrap" class="speaker-avatar-wrap" hidden aria-hidden="true">
+                <div id="speakerAvatarSprite" class="speaker-avatar-sprite"></div>
+                <span id="speakerAvatarFallback" class="speaker-avatar-monogram" hidden></span>
+              </div>
+              <span id="speakerAccentBar" class="speaker-accent-bar" aria-hidden="true"></span>
               <span id="speakerName" class="speaker-name"></span>
-              <span id="speakerRoleTag" class="speaker-role-tag" hidden>Мысли</span>
+            </div>
+
+            <div class="dialogue-quick-actions">
+              <button id="btnDialogueHistory" class="dialogue-mini-btn" type="button">История</button>
+              <button id="btnDialogueClean" class="dialogue-mini-btn" type="button">Скрыть</button>
             </div>
           </div>
 
@@ -393,17 +329,14 @@
 
       <!-- Нижняя навигация по 4 комнатам пентхауса (только в Intro_4) -->
       <nav id="roomNav" class="room-nav" aria-label="Комнаты пентхауса" hidden>
-        <div id="roomTabs" class="room-tabs"></div>
-        <button id="btnQuickSleep" class="room-sleep-btn" type="button">
-          <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
-          </svg>
-          <span>Лечь</span>
+        <button id="sandboxProgressPill" class="sandbox-progress-pill" type="button">
+          Осмотрено зон: 0 / 4
         </button>
+        <div id="roomTabs" class="room-tabs"></div>
       </nav>
     </main>
 
-    <!-- ==================== TOAST УВЕДОМЛЕНИЯ СТРОГО ВНУТРИ 9:16 ОБОЛОЧКИ ==================== -->
+    <!-- ==================== КОНТЕЙНЕР TOAST УВЕДОМЛЕНИЙ ==================== -->
     <div id="toastRegion" class="toast-region" role="region" aria-label="Уведомления"></div>
   </div>
 
@@ -436,94 +369,79 @@
           autocomplete="given-name"
           value="Артём"
           placeholder="Артём"
+          autofocus
           required
         />
         <div class="dialog-actions">
-          <button class="btn-luxury btn-primary" type="submit">Войти в историю</button>
+          <button class="btn-noir btn-primary" type="submit">Войти в историю</button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <!-- ==================== 2. ОНБОРДИНГ ШКАЛ (BEING A DIK STYLE) ==================== -->
-  <dialog
-    id="scalesTutorialDialog"
-    class="vn-dialog dialog-compact"
-    closedby="any"
-    aria-labelledby="scalesTutorialTitle"
-  >
-    <div class="dialog-card tutorial-card">
+  <!-- ==================== 2. ШТОРКА «ЭПИЗОДЫ» (ГЛАВЫ 1–4) ==================== -->
+  <dialog id="episodesDialog" class="vn-dialog dialog-sheet" closedby="any" aria-labelledby="episodesDialogTitle">
+    <div class="dialog-card sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="dialog-header">
         <div>
-          <p class="dialog-kicker">МЕХАНИКА ВЫБОРА</p>
-          <h2 id="scalesTutorialTitle" class="dialog-title">Живой характер без подсказок</h2>
+          <p class="dialog-kicker">ЧАСТЬ 1 • ВЫБОР ЭПИЗОДА</p>
+          <h2 id="episodesDialogTitle" class="dialog-title">Эпизоды истории</h2>
         </div>
-        <button
-          class="dialog-close-btn"
-          type="button"
-          data-close-dialog="scalesTutorialDialog"
-          aria-label="Закрыть подсказку"
-        >
+        <button class="dialog-close-btn" type="button" data-close-dialog="episodesDialog" aria-label="Закрыть эпизоды">
           <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <ul class="tutorial-points">
-        <li>
-          <span class="tutorial-bullet" aria-hidden="true">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
-          </span>
+      <div class="episodes-list" role="group" aria-label="Главы части 1">
+        <button type="button" class="episode-card" data-jump-chapter="Intro_1">
           <div>
-            <strong>Маятник «Ваниль — Альфа»</strong>
-            <p>Бережная чуткость и уверенная мужская инициатива формируют тон ваших диалогов и сцен.</p>
+            <span class="episode-num">ГЛАВА 1</span>
+            <strong class="episode-name">Чужая Москва</strong>
+            <span class="episode-desc">Проходная интерната, кофейня на Малой Бронной и ночь в пентхаусе</span>
           </div>
-        </li>
-        <li>
-          <span class="tutorial-bullet" aria-hidden="true">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24">
-              <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3z" />
-            </svg>
-          </span>
-          <div>
-            <strong>Доверие и Риск</strong>
-            <p>На кнопках нет спойлеров. Уважение личных границ укрепляет Доверие Маши, а смелые импульсы повышают Риск.</p>
-          </div>
-        </li>
-        <li>
-          <span class="tutorial-bullet" aria-hidden="true">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24">
-              <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-              <path d="M10 5.5h4" />
-            </svg>
-          </span>
-          <div>
-            <strong>Всё внутри смартфона</strong>
-            <p>Текущие шкалы, звёзды близости, сообщения и зацепки по делу отца всегда доступны по иконке смартфона сверху.</p>
-          </div>
-        </li>
-      </ul>
+          <span class="episode-arrow" aria-hidden="true">›</span>
+        </button>
 
-      <div class="dialog-actions">
-        <button
-          id="btnCloseTutorial"
-          class="btn-luxury btn-primary"
-          type="button"
-          data-close-dialog="scalesTutorialDialog"
-        >
-          Понятно, продолжаем
+        <button type="button" class="episode-card" data-jump-chapter="Ch2_1">
+          <div>
+            <span class="episode-num">ГЛАВА 2</span>
+            <strong class="episode-name">Чужой дом</strong>
+            <span class="episode-desc">Утренний визит Ленки, намёки на хозяев и проверка доверия</span>
+          </div>
+          <span class="episode-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="episode-card" data-jump-chapter="Ch3_1">
+          <div>
+            <span class="episode-num">ГЛАВА 3</span>
+            <strong class="episode-name">Стрелки назад</strong>
+            <span class="episode-desc">Встреча с Катей в Парке Горького и тайна отцовских часов</span>
+          </div>
+          <span class="episode-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="episode-card" data-jump-chapter="Ch4_1">
+          <div>
+            <span class="episode-num">ГЛАВА 4</span>
+            <strong class="episode-name">Возвращение</strong>
+            <span class="episode-desc">Вечер на Пресне, бессонная ночь и точка невозврата</span>
+          </div>
+          <span class="episode-arrow" aria-hidden="true">›</span>
         </button>
       </div>
     </div>
   </dialog>
 
-  <!-- ==================== 3. СМАРТФОН АРТЁМА (ANDROID HUB) ==================== -->
+  <!-- ==================== 3. СМАРТФОН АРТЁМА (3 ВКЛАДКИ ВНИЗУ) ==================== -->
   <dialog id="mcPhoneDialog" class="vn-dialog dialog-phone" closedby="any" aria-labelledby="mcPhoneTitle">
     <div class="phone-device phone-mc">
       <div class="phone-statusbar">
         <span id="mcPhoneClock" class="phone-clock">08:45</span>
-        <span id="mcPhoneTitle" class="phone-device-label">СМАРТФОН АРТЁМА</span>
+        <span class="phone-island" aria-hidden="true"></span>
+        <h2 id="mcPhoneTitle" class="sr-only">Смартфон Артёма</h2>
         <button
           class="phone-close-btn"
           type="button"
@@ -536,7 +454,9 @@
         </button>
       </div>
 
-      <div class="phone-tabs" role="tablist" aria-label="Разделы смартфона">
+      <div id="mcPhoneBody" class="phone-body"></div>
+
+      <div class="phone-tabs phone-tabs-bottom" role="tablist" aria-label="Разделы смартфона">
         <button
           class="phone-tab active"
           type="button"
@@ -547,7 +467,7 @@
           <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3z" />
           </svg>
-          <span>Шкалы</span>
+          <span>Связи</span>
         </button>
         <button
           class="phone-tab"
@@ -572,24 +492,9 @@
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-4.2-4.2" />
           </svg>
-          <span>Улики</span>
-        </button>
-        <button
-          class="phone-tab"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          data-mc-tab="log"
-        >
-          <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 8v4l2.5 2.5" />
-            <circle cx="12" cy="12" r="8.5" />
-          </svg>
-          <span>Отклики</span>
+          <span>Досье</span>
         </button>
       </div>
-
-      <div id="mcPhoneBody" class="phone-body"></div>
     </div>
   </dialog>
 
@@ -675,45 +580,7 @@
     </div>
   </dialog>
 
-  <!-- ==================== 5. ДЕТАЛЬНЫЙ ПРОСМОТР УЛИКИ / ПРЕДМЕТА ==================== -->
-  <dialog id="clueDetailDialog" class="vn-dialog dialog-compact" closedby="any" aria-labelledby="clueDetailTitle">
-    <div class="dialog-card">
-      <div class="dialog-header">
-        <div>
-          <p id="clueDetailTag" class="dialog-kicker">ЗАЦЕПКА</p>
-          <h2 id="clueDetailTitle" class="dialog-title"></h2>
-        </div>
-        <button
-          class="dialog-close-btn"
-          type="button"
-          data-close-dialog="clueDetailDialog"
-          aria-label="Закрыть карточку улики"
-        >
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div id="clueDetailImageWrap" class="clue-detail-img-wrap" hidden>
-        <img
-          id="clueDetailImg"
-          class="clue-detail-img"
-          src=""
-          alt=""
-          width="640"
-          height="640"
-          fetchpriority="low"
-          decoding="async"
-        />
-      </div>
-
-      <p id="clueDetailSummary" class="clue-detail-summary"></p>
-      <p id="clueDetailNote" class="clue-detail-note"></p>
-    </div>
-  </dialog>
-
-  <!-- ==================== 6. ПОДТВЕРЖДЕНИЕ НОЧЁВКИ НА ДИВАНЕ ==================== -->
+  <!-- ==================== 5. ПОДТВЕРЖДЕНИЕ НОЧЁВКИ НА ДИВАНЕ ==================== -->
   <dialog
     id="confirmSleepDialog"
     class="vn-dialog dialog-compact"
@@ -742,22 +609,23 @@
 
       <div class="dialog-actions dialog-actions-dual">
         <button
-          class="btn-luxury btn-secondary"
+          class="btn-noir btn-secondary"
           type="button"
           data-close-dialog="confirmSleepDialog"
         >
           Ещё осмотреться
         </button>
-        <button id="btnConfirmSleepNow" class="btn-luxury btn-primary" type="button">
+        <button id="btnConfirmSleepNow" class="btn-noir btn-primary" type="button">
           Лечь и ждать Машу
         </button>
       </div>
     </div>
   </dialog>
 
-  <!-- ==================== 7. СИСТЕМНОЕ МЕНЮ И ИСТОРИЯ РЕПЛИК ==================== -->
-  <dialog id="systemMenuDialog" class="vn-dialog dialog-phone" closedby="any" aria-labelledby="systemMenuTitle">
-    <div class="dialog-card system-menu-card">
+  <!-- ==================== 6. НИЖНЯЯ ШТОРКА МЕНЮ И БЭКЛОГА ==================== -->
+  <dialog id="systemMenuDialog" class="vn-dialog dialog-sheet" closedby="any" aria-labelledby="systemMenuTitle">
+    <div class="dialog-card sheet-card system-menu-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="dialog-header">
         <div>
           <p class="dialog-kicker">ПАУЗА И ЖУРНАЛ</p>
@@ -821,7 +689,7 @@
           <div class="setting-row">
             <div>
               <strong>Живая анимация сцен</strong>
-              <p>Видео-лупы Kling 2.5, дождь и движение камеры</p>
+              <p>Видео-лупы, дождь и движение камеры</p>
             </div>
             <button id="btnMenuMotionToggle" class="btn-chip-toggle" type="button">Активна</button>
           </div>
@@ -830,10 +698,10 @@
         <div class="settings-divider"></div>
 
         <div class="settings-actions">
-          <a class="btn-luxury btn-secondary" href="./penthouse-3d.html" style="text-decoration:none;text-align:center;">
-            📐 Открыть 3D-макет пентхауса
-          </a>
-          <button id="btnReturnTitle" class="btn-luxury btn-secondary" type="button">
+          <button id="btnMenuEpisodes" class="btn-noir btn-secondary" type="button">
+            Выбрать главу
+          </button>
+          <button id="btnReturnTitle" class="btn-noir btn-secondary" type="button">
             Выйти на титульный экран
           </button>
           <button id="btnResetProgressMenu" class="btn-danger-outline" type="button">
@@ -844,7 +712,7 @@
     </div>
   </dialog>
 
-  <!-- ==================== 8. ИТОГИ ЧАСТИ 1 (ГЛАВЫ 1–4) ==================== -->
+  <!-- ==================== 7. ИТОГИ ЧАСТИ 1 (ГЛАВЫ 1–4) ==================== -->
   <dialog id="endingDialog" class="vn-dialog dialog-phone" closedby="any" aria-labelledby="endingDialogTitle">
     <div class="dialog-card ending-card">
       <div class="dialog-header">
@@ -867,13 +735,13 @@
       <div id="endingSummaryBody" class="ending-summary-body"></div>
 
       <div class="dialog-actions ending-actions">
-        <button id="btnEndingOpenPhone" class="btn-luxury btn-secondary" type="button">
+        <button id="btnEndingOpenPhone" class="btn-noir btn-secondary" type="button">
           Открыть смартфон героя
         </button>
-        <button id="btnEndingReplaySandbox" class="btn-luxury btn-secondary" type="button">
-          Осмотреть пентхаус (Intro_4)
+        <button id="btnEndingReplaySandbox" class="btn-noir btn-secondary" type="button">
+          Осмотреть пентхаус
         </button>
-        <button id="btnEndingRestart" class="btn-luxury btn-primary" type="button">
+        <button id="btnEndingRestart" class="btn-noir btn-primary" type="button">
           Начать историю заново
         </button>
       </div>
@@ -884,6 +752,6 @@
   <p class="sr-only">Системные отклики выбора</p>
   <div id="srAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <script type="module" src="./src/app.js?v=4.0"></script>
+  <script type="module" src="./src/app.js?v=5.1"></script>
 </body>
 </html>
