@@ -8,6 +8,7 @@ export const scene_ch2_3 = {
     // =========================================================================
     Ch2_3: [
       {
+        bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
         sprite: null,
         fx: "phone_buzz",
         role: "mct",
@@ -18,6 +19,7 @@ export const scene_ch2_3 = {
       {
         location: "ПАНОРАМНЫЙ ЗАЛ • 08:42",
         bg: "./assets/story/ch2/05_mc_workout_wide.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
         fx: "cloth",
@@ -29,6 +31,7 @@ export const scene_ch2_3 = {
       {
         // Ракурс из дверного проёма кухни: Ленка залипла на разминку ГГ
         bg: "./assets/story/ch2/06_lenka_doorway_watching.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "heartbeat",
         role: "mct",
@@ -39,6 +42,7 @@ export const scene_ch2_3 = {
       {
         // Нижний ракурс с ковра: Ленка подходит вплотную босиком с водой и полотенцем
         bg: "./assets/story/ch2/07_lenka_approaches_low_angle.webp",
+        sprite: null,
         cam: "pan-up-reveal",
         fx: "cloth",
         role: "lenka",
@@ -53,8 +57,19 @@ export const scene_ch2_3 = {
         text: "Привычка с тринадцати лет. Когда не знаешь, что думать, лучше занять руки."
       },
       {
+        // *#Ленка шагает вплотную и сама промокает полотенцем плечо и ключицу ГГ*
+        bg: "./assets/story/ch2/07b_lenka_towel_wipe.webp",
+        sprite: null,
+        cam: "zoom-slow",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Она не протягивает полотенце — сама подходит на расстояние вздоха и неторопливо проводит мягкой тканью по моему плечу и ключице, не отрывая взгляда от моих глаз."
+      },
+      {
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
-        sprite: "./assets/sprites/lenka/tease.webp",
+        sprite: "./assets/sprites/lenka/whisper.webp",
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",

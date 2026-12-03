@@ -26,6 +26,7 @@ export const scene_ch3_4 = {
       {
         // Макро-кадр архивных листов и квитка часового ателье рядом с часами на запястье
         bg: "./assets/story/ch3/06_macro_father_dossier.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "cloth",
         effect: (s, api) => {
@@ -58,7 +59,7 @@ export const scene_ch3_4 = {
       },
       {
         bg: "./assets/locations/gorky_park/pond_bench.webp",
-        sprite: "./assets/sprites/katya/glow_serious.webp",
+        sprite: "./assets/sprites/katya/park_serious.webp",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "tense",

@@ -86,7 +86,7 @@ export const scene_ch2_2 = {
     Ch2_2_defend: [
       {
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        sprite: "./assets/sprites/lenka/cold_smirk.webp",
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",

@@ -11,6 +11,7 @@ export const scene_intro_1 = {
         // *#Раскадровка: окошко на проходной, фиолетовая печать на справке, табличка и входная группа*
         location: "ПРОХОДНАЯ ИНТЕРНАТА • 08:45",
         bg: "./assets/locations/orphanage/signboard_gates.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
         ambience: "rain",
@@ -33,6 +34,7 @@ export const scene_intro_1 = {
       {
         // *#Тяжёлая металлическая дверь проходной закрывается с лязгом магнитного замка*
         bg: "./assets/locations/orphanage/gates_rain.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
         fx: "door",
@@ -45,6 +47,7 @@ export const scene_intro_1 = {
         // *#Крупный план запястья ГГ: старые механические часы отца с трещиной на стекле*
         bg: "./assets/story/intro_1/doc_watch.webp",
         video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
         role: "mct",
@@ -53,10 +56,24 @@ export const scene_intro_1 = {
         text: "И старые отцовские часы. Единственная вещь, которую у меня не отняли, когда я попал сюда. Стекло треснуло, пружина давно лопнула, но снимать их с руки почему-то всё равно не хочется."
       },
       {
-        // *#ГГ выходит к остановке; под козырёк влетает запыхавшаяся Катя*
+        // *#ГГ доходит до люберецкой остановки под дождём и ждёт автобус*
+        location: "ОСТАНОВКА У ИНТЕРНАТА • 08:50",
+        bg: "./assets/locations/orphanage/bus_stop_empty.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "rain_exterior",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "calm",
+        text: "Я спускаюсь по мокрому тротуару к автобусной остановке и прячусь под стеклянный козырёк. В пустой улице тихо шуршит дождь — автобуса пока не видно."
+      },
+      {
+        // *#ГГ ждёт на остановке; под козырёк прибегает запыхавшаяся Катя*
         location: "ОСТАНОВКА У ИНТЕРНАТА • 08:52",
         bg: "./assets/story/intro_1/katya_farewell.webp",
         video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
         role: "katya",
@@ -71,9 +88,9 @@ export const scene_intro_1 = {
         text: "Катька? Ты чего тут делаешь? У вас же сейчас первый час информатики?"
       },
       {
-        bg: "./assets/locations/orphanage/gates_rain.webp",
+        bg: "./assets/locations/orphanage/bus_stop_pov_katya.webp",
         video: null,
-        sprite: "./assets/sprites/katya/crossed_arms.webp",
+        sprite: "./assets/sprites/katya/smile.webp",
         fxShader: "rain_exterior",
         role: "katya",
         speaker: "Катя",
@@ -120,12 +137,12 @@ export const scene_intro_1 = {
       },
       {
         // *#Катя вытирает слезу*
-        bg: "./assets/locations/orphanage/gates_rain.webp",
+        bg: "./assets/locations/orphanage/bus_stop_pov_katya.webp",
         sprite: "./assets/sprites/katya/tear.webp",
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya",
-        text: "Чтобы ты меня не забывал, дурень! А мне тут ещё до апреля куковать, следить за тобой некому."
+        text: "Чтобы ты меня не забывал, дурень! Мне завтра самой восемнадцать и выпуск следом за тобой, а сегодня ещё на сутках торчать, пока обходной не подпишут."
       },
       {
         role: "mc",
@@ -143,7 +160,7 @@ export const scene_intro_1 = {
         text: "Ауч! За что?"
       },
       {
-        sprite: "./assets/sprites/katya/crossed_arms.webp",
+        sprite: "./assets/sprites/katya/blush.webp",
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya",
@@ -156,6 +173,7 @@ export const scene_intro_1 = {
         text: "Вот же чудо в перьях…"
       },
       {
+        sprite: "./assets/sprites/katya/worried.webp",
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya",
@@ -199,7 +217,7 @@ export const scene_intro_1 = {
     Intro_1_katya_alpha: [
       {
         // *#ГГ резко прижимает Катю к себе*
-        bg: "./assets/story/intro_1/katya_farewell.webp",
+        bg: "./assets/story/intro_1/katya_hug_alpha.webp",
         sprite: null,
         cam: "zoom-slow",
         fx: "cloth",
@@ -231,8 +249,8 @@ export const scene_intro_1 = {
         text: "Спасибо, Кать. Честно, это лучший подарок за все годы в этих стенах. Я без тебя тут вообще бы одичал."
       },
       {
-        bg: "./assets/locations/orphanage/gates_rain.webp",
-        sprite: "./assets/sprites/katya/crossed_arms.webp",
+        bg: "./assets/locations/orphanage/bus_stop_pov_katya.webp",
+        sprite: "./assets/sprites/katya/smile.webp",
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya",
@@ -244,10 +262,9 @@ export const scene_intro_1 = {
 
     Intro_1_after_katya: [
       {
-        // *#Из пелены дождя выплывают фары подходящего троллейбуса, Катя пятится к калитке*
-        bg: "./assets/locations/orphanage/bus_stop_arrival.webp",
-        video: "./assets/videos/oneshots/trolley_pull_in_5s.mp4",
-        videoMode: "once",
+        // *#Возврат к общему плану остановки: Катя убегает обратно к интернату*
+        bg: "./assets/locations/orphanage/bus_stop_empty.webp",
+        video: null,
         sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
@@ -261,6 +278,18 @@ export const scene_intro_1 = {
         speaker: "{mc}",
         portraitMood: "calm",
         text: "Будь осторожна, не подставляйся лишний раз. До связи, Кать!"
+      },
+      {
+        // *#Из пелены дождя по мокрой дороге мимо остановки проходит чужой автобус*
+        bg: "./assets/locations/orphanage/bus_stop_arrival.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "rain_exterior",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "calm",
+        text: "Катя скрывается за поворотом к воротам. Почти сразу в конце мокрой улицы из пелены дождя выплывают фары — мимо остановки медленно проходит автобус, но маршрут не мой. Придётся ещё постоять."
       },
       {
         // *#Локация остановки: ГГ остаётся один с треснувшим телефоном и смятым листком*
@@ -300,6 +329,7 @@ export const scene_intro_1 = {
       {
         // *#Звенящая пауза, клоуз-ап ГГ на эмоциях, ледяной голос Маши*
         bg: "./assets/story/intro_1/mc_emotional_closeup.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "heartbeat",
         role: "masha",
@@ -339,7 +369,7 @@ export const scene_intro_1 = {
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
-        text: "На конечной за кольцевой, тут как раз троллейбус до метро подошёл."
+        text: "На конечной в Люберцах, тут как раз автобус до метро подошёл."
       },
       {
         role: "masha",
@@ -355,9 +385,13 @@ export const scene_intro_1 = {
         text: "Записывай адрес: Малая Бронная, кофейня на углу у сквера. Буду ждать тебя ровно через полтора часа у входа. Приедешь, посмотрю тебе в глаза и решу, верить или нет. Не промокни."
       },
       {
-        // *#Двери подъехавшего троллейбуса с шипением распахиваются*
-        bg: "./assets/locations/orphanage/trolley_doors_open.webp",
-        cam: "zoom-slow",
+        // *#Двери подъехавшего автобуса с шипением распахиваются*
+        bg: "./assets/locations/orphanage/bus_11_arrive_start.webp",
+        videoEndBg: "./assets/locations/orphanage/trolley_doors_open.webp",
+        video: "./assets/videos/oneshots/bus_11_arrive_6s.mp4",
+        videoMode: "once",
+        sprite: null,
+        cam: "none",
         fx: "door",
         role: "mct",
         speaker: "{mc}",

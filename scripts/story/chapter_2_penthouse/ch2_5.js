@@ -11,6 +11,7 @@ export const scene_ch2_5 = {
         // Щелчок электронного замка — в распахнутых дверях стоит Маша!
         location: "ПРИХОЖАЯ → ГОСТИНАЯ • 09:02",
         bg: "./assets/story/ch2/11_masha_catches_them_wide.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "lock_beep",
         shake: true,
@@ -21,6 +22,7 @@ export const scene_ch2_5 = {
       {
         // Крупный план шока в глазах Маши
         bg: "./assets/story/ch2/12_masha_shock_closeup.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "heartbeat",
         role: "mct",
@@ -31,6 +33,7 @@ export const scene_ch2_5 = {
       {
         // Мгновенный фальшивый спектакль Ленки с переводом стрелок на ГГ
         bg: "./assets/story/ch2/13_lenka_fake_accusation.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "cloth",
         role: "lenka",
@@ -67,6 +70,8 @@ export const scene_ch2_5 = {
 
     Ch2_5_defend_alpha: [
       {
+        bg: "./assets/story/ch2/13_lenka_fake_accusation.webp",
+        sprite: null,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "tense",
@@ -74,7 +79,12 @@ export const scene_ch2_5 = {
       },
       {
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
-        sprite: "./assets/sprites/lenka/accusatory.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/accusatory.webp",
+          leftFlip: true,
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
@@ -88,6 +98,8 @@ export const scene_ch2_5 = {
 
     Ch2_5_defend_vanilla: [
       {
+        bg: "./assets/story/ch2/13_lenka_fake_accusation.webp",
+        sprite: null,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "tense",
@@ -95,7 +107,12 @@ export const scene_ch2_5 = {
       },
       {
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
-        sprite: "./assets/sprites/lenka/accusatory.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/accusatory.webp",
+          leftFlip: true,
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",

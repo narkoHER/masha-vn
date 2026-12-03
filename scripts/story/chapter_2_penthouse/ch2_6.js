@@ -8,7 +8,13 @@ export const scene_ch2_6 = {
     // =========================================================================
     Ch2_6_high_trust: [
       {
-        sprite: "./assets/sprites/masha/cafe_sad.webp",
+        bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/accusatory.webp",
+          leftFlip: true,
+          right: "./assets/sprites/masha/jacket_sad.webp",
+          active: "right"
+        },
         effect: (s) => {
           s.flags.ch2_masha_believed_mc = true;
         },
@@ -17,7 +23,11 @@ export const scene_ch2_6 = {
         text: "Замолчи, Лена. Я знаю тебя пять лет и прекрасно вижу, когда ты закусываешь щёку, чтобы не рассмеяться после очередной провокации. Забирай свою сумку и выйди вон. Сейчас же."
       },
       {
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/cold_smirk.webp",
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
@@ -43,7 +53,13 @@ export const scene_ch2_6 = {
 
     Ch2_6_low_trust: [
       {
-        sprite: "./assets/sprites/masha/cafe_sad.webp",
+        bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/accusatory.webp",
+          leftFlip: true,
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "right"
+        },
         effect: (s, api) => {
           s.flags.ch2_masha_believed_mc = false;
           api.changeStats({ loyalty: -1 }, ["Трещина в доверии: Маша уязвлена"]);
@@ -51,6 +67,17 @@ export const scene_ch2_6 = {
         role: "masha",
         speaker: "Маша",
         text: "Хватит! Оба замолчите! Лена, уезжай домой, я не могу на вас двоих сейчас смотреть!"
+      },
+      {
+        sprites: {
+          left: "./assets/sprites/lenka/cold_smirk.webp",
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "left"
+        },
+        role: "lenka",
+        speaker: "Ленка",
+        portraitMood: "lenka",
+        text: "Уезжаю, Машунь, не кипятись. Только смотри не пожалей, когда поймёшь, кого на самом деле пригрела."
       },
       {
         fx: "door",
@@ -67,6 +94,8 @@ export const scene_ch2_6 = {
 
     Ch2_6_exit: [
       {
+        bg: "./assets/story/ch2/14_masha_bitter_fallout.webp",
+        sprite: null,
         role: "mct",
         speaker: "{mc}",
         portraitMood: "tense",
@@ -74,6 +103,7 @@ export const scene_ch2_6 = {
       },
       {
         bg: "./assets/story/ch2/15_mc_packs_leaves.webp",
+        sprite: null,
         cam: "zoom-slow",
         fx: "cloth",
         role: "mc",
@@ -82,11 +112,14 @@ export const scene_ch2_6 = {
         text: "Ты права, Маш. Мне действительно лучше уйти. Спасибо за ночлег, за свои проблемы я привык отвечать сам."
       },
       {
+        bg: "./assets/locations/penthouse/foyer_morning.webp",
+        sprite: "./assets/sprites/masha/jacket_shock.webp",
         role: "masha",
         speaker: "Маша",
         text: "Постой, {mc}, куда ты пойдёшь с рюкзаком посреди выходного?! Накинь хотя бы куртку нормально, давай спокойно поговорим через час…"
       },
       {
+        sprite: null,
         fx: "door",
         role: "mct",
         speaker: "{mc}",

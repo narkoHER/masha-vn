@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=3.8" />
+  <link rel="stylesheet" href="./styles.css?v=4.0" />
 </head>
 <body>
   <div id="appRoot" class="app-shell">
@@ -23,7 +23,7 @@
         <img
           id="titleCoverImg"
           class="title-cover-img"
-          src="./assets/ui/title_cover.webp"
+          src="./assets/ui/title_cover.webp?v=4.0"
           alt="Маша — вечерняя Москва"
           width="720"
           height="1280"
@@ -34,7 +34,7 @@
       </div>
 
       <div class="title-top-bar">
-        <span class="title-chapter-pill">ГЛАВЫ 1–3 • МОСКВА</span>
+        <span class="title-chapter-pill">ЧАСТЬ 1 • ГЛАВЫ 1–4</span>
         <button
           id="titleSoundBtn"
           class="hud-icon-btn"
@@ -76,6 +76,9 @@
             </button>
             <button type="button" class="btn-luxury btn-secondary btn-chapter-chip" data-jump-chapter="Ch3_1">
               <span>Глава 3 • Стрелки назад</span>
+            </button>
+            <button type="button" class="btn-luxury btn-secondary btn-chapter-chip" data-jump-chapter="Ch4_1">
+              <span>Глава 4 • Возвращение</span>
             </button>
           </div>
           <button id="btnResetTitle" class="btn-ghost-minimal" type="button" hidden>
@@ -180,7 +183,7 @@
         <img
           id="stageBgBack"
           class="stage-bg stage-bg-back"
-          src="./assets/locations/orphanage/signboard_gates.webp"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
           alt=""
           width="720"
           height="1280"
@@ -190,7 +193,7 @@
         <img
           id="stageBg"
           class="stage-bg stage-bg-front"
-          src="./assets/locations/orphanage/signboard_gates.webp"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
           alt="Иллюстрация сцены"
           width="720"
           height="1280"
@@ -205,8 +208,8 @@
           muted
           loop
           playsinline
-          preload="metadata"
-          poster="./assets/locations/orphanage/signboard_gates.webp"
+          preload="auto"
+          poster="./assets/locations/orphanage/signboard_gates.webp?v=4.0"
           width="720"
           height="1280"
           hidden
@@ -221,11 +224,33 @@
         <!-- Слой 2: Интерактивно исчезающие предметы в песочнице Intro_4 -->
         <div id="roomPropsLayer" class="room-props-layer" hidden aria-hidden="true"></div>
 
-        <!-- Слой 3: Спрайт персонажа (кофейня / прихожая) -->
+        <!-- Слой 3: Спрайт персонажа (кофейня / прихожая / парные диалоги) -->
         <div id="spriteLayer" class="sprite-layer" aria-hidden="true">
           <img
             id="stageSprite"
             class="stage-sprite"
+            src=""
+            alt=""
+            width="720"
+            height="1280"
+            fetchpriority="low"
+            decoding="async"
+            hidden
+          />
+          <img
+            id="stageSpriteLeft"
+            class="stage-sprite stage-sprite-dual stage-sprite-left"
+            src=""
+            alt=""
+            width="720"
+            height="1280"
+            fetchpriority="low"
+            decoding="async"
+            hidden
+          />
+          <img
+            id="stageSpriteRight"
+            class="stage-sprite stage-sprite-dual stage-sprite-right"
             src=""
             alt=""
             width="720"
@@ -322,11 +347,11 @@
           Коснитесь экрана, чтобы вернуть интерфейс
         </div>
 
-        <!-- Неблокирующая плашка финала Пролога (если окно итогов закрыто кликом мимо) -->
+        <!-- Неблокирующая плашка финала Части 1 (если окно итогов закрыто кликом мимо) -->
         <div id="epilogueBar" class="epilogue-bar" hidden>
           <div class="epilogue-bar-text">
-            <span class="epilogue-kicker">ГЛАВА 3 ЗАВЕРШЕНА</span>
-            <strong>Глава 4 «Арбатская ловушка» — в разработке</strong>
+            <span class="epilogue-kicker">ЧАСТЬ 1 ЗАВЕРШЕНА</span>
+            <strong>Главы 1–4 пройдены • Впереди Часть 2</strong>
           </div>
           <div class="epilogue-bar-actions">
             <button id="btnReopenEnding" class="btn-epilogue-chip" type="button">Итоги</button>
@@ -819,12 +844,12 @@
     </div>
   </dialog>
 
-  <!-- ==================== 8. ИТОГИ АКТА I (ГЛАВЫ 1–3) ==================== -->
+  <!-- ==================== 8. ИТОГИ ЧАСТИ 1 (ГЛАВЫ 1–4) ==================== -->
   <dialog id="endingDialog" class="vn-dialog dialog-phone" closedby="any" aria-labelledby="endingDialogTitle">
     <div class="dialog-card ending-card">
       <div class="dialog-header">
         <div>
-          <p class="dialog-kicker">ГЛАВЫ 1–3 ЗАВЕРШЕНЫ • ВПЕРЕДИ ГЛАВА 4</p>
+          <p class="dialog-kicker">ГЛАВЫ 1–4 ЗАВЕРШЕНЫ • ВПЕРЕДИ ЧАСТЬ 2</p>
           <h2 id="endingDialogTitle" class="dialog-title">Точка невозврата</h2>
         </div>
         <button
@@ -859,6 +884,6 @@
   <p class="sr-only">Системные отклики выбора</p>
   <div id="srAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <script type="module" src="./src/app.js?v=3.8"></script>
+  <script type="module" src="./src/app.js?v=4.0"></script>
 </body>
 </html>

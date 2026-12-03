@@ -556,6 +556,10 @@ input:focus-visible,
   transition: opacity 0.4s ease;
 }
 
+.stage-video.is-oneshot {
+  transition: opacity 0.08s linear;
+}
+
 .stage-video.is-ready {
   opacity: 1;
 }
@@ -711,6 +715,90 @@ input:focus-visible,
   height: 59%;
   bottom: 0;
   transform: translateX(-46%);
+}
+
+/* Полный рост Кати в Парке Горького (чулки + ботинки целиком, лицо на уровне портретных спрайтов) */
+.stage-sprite.pos-katya-full {
+  height: 82%;
+  bottom: 0;
+  max-width: 96%;
+  transform: translateX(-50%);
+}
+
+/* У деревянной лавки с выпечкой: Катя стоит справа на дорожке рядом с прилавком */
+.stage-sprite.pos-katya-bakery {
+  height: 82%;
+  bottom: 0;
+  max-width: 96%;
+  transform: translateX(-32%);
+}
+
+/* Парные спрайты диалога (спор / перепалка двух персонажей на 9:16 сцене) */
+.sprite-layer .stage-sprite.stage-sprite-dual {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  height: 56%;
+  max-width: 66%;
+  object-fit: contain;
+  object-position: bottom center;
+  transform: scale(1);
+  transform-origin: bottom center;
+  transition: opacity 0.24s ease, transform 0.28s ease, filter 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite-layer .stage-sprite.stage-sprite-dual {
+    transition: opacity 0.24s ease, filter 0.28s ease;
+  }
+}
+
+.sprite-layer .stage-sprite.stage-sprite-left {
+  left: -6%;
+  right: auto;
+  transform: scale(1);
+  transform-origin: bottom center;
+}
+
+.sprite-layer .stage-sprite.stage-sprite-right {
+  right: -6%;
+  left: auto;
+  transform: scale(1);
+  transform-origin: bottom center;
+}
+
+.sprite-layer .stage-sprite-dual.is-flipped {
+  transform: scaleX(-1);
+}
+
+.sprite-layer .stage-sprite-dual.is-active {
+  z-index: 3;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.78)) brightness(1.04);
+  transform: scale(1.03);
+}
+
+.sprite-layer .stage-sprite-dual.is-active.is-flipped {
+  transform: scaleX(-1) scale(1.03);
+}
+
+.sprite-layer .stage-sprite-dual.is-dimmed {
+  z-index: 1;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65)) brightness(0.66) saturate(0.82);
+  transform: scale(0.95);
+}
+
+.sprite-layer .stage-sprite-dual.is-dimmed.is-flipped {
+  transform: scaleX(-1) scale(0.95);
+}
+
+.sprite-layer .stage-sprite-dual.is-neutral {
+  z-index: 2;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.72)) brightness(0.92);
+  transform: scale(0.99);
+}
+
+.sprite-layer .stage-sprite-dual.is-neutral.is-flipped {
+  transform: scaleX(-1) scale(0.99);
 }
 
 /* Слой 4: 60fps Canvas атмосферы */

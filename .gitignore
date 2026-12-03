@@ -4,3 +4,6 @@ raw_assets/
 .DS_Store
 __pycache__/
 *.pyc
+production/
+dev_review_notes.json
+ПРАВКИ_ОТ_РЕЖИССЁРА.md

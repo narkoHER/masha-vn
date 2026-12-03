@@ -17,6 +17,10 @@ export const scene_intro_3 = {
         fxShader: "rain_exterior",
         ambience: "cafe",
         fx: "heartbeat",
+        effect: (s) => {
+          if (!s.flags) s.flags = {};
+          s.flags.cafeTopics = {};
+        },
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -30,6 +34,9 @@ export const scene_intro_3 = {
       },
       {
         // *#Маша убирает телефон и цепко вглядывается в лицо ГГ*
+        bg: "./assets/locations/malaya_bronnaya/street_rain.webp",
+        sprite: "./assets/sprites/masha/coat_shock.webp",
+        fxShader: "rain_exterior",
         role: "masha",
         speaker: "Маша",
         text: "Погоди-ка… Серый взгляд исподлобья и вечная привычка прятать подбородок в воротник, когда нервничаешь. {mc}?"
@@ -90,6 +97,7 @@ export const scene_intro_3 = {
 
     Intro_3_trap_pass: [
       {
+        bg: "./assets/locations/malaya_bronnaya/street_rain.webp",
         sprite: "./assets/sprites/masha/coat_warm.webp",
         role: "mc",
         speaker: "{mc}",
@@ -97,6 +105,7 @@ export const scene_intro_3 = {
         text: "Хорошая попытка подловить, Маш. Денег на юг у родителей тогда не хватило. Мы всё лето проторчали во дворе, ели один пломбир на двоих, и ты ещё заехала мне качелями вот сюда, в бровь, когда показывала, как прыгать «солнышком»."
       },
       {
+        sprite: "./assets/sprites/masha/coat_smirk.webp",
         role: "masha",
         speaker: "Маша",
         text: "Ах ты паршивец глазастый… Шрам до сих пор остался!"
@@ -107,6 +116,7 @@ export const scene_intro_3 = {
 
     Intro_3_trap_slip: [
       {
+        bg: "./assets/locations/malaya_bronnaya/street_rain.webp",
         sprite: "./assets/sprites/masha/coat_guarded.webp",
         role: "masha",
         speaker: "Маша",
@@ -162,18 +172,25 @@ export const scene_intro_3 = {
         sprite: "./assets/sprites/masha/cafe_warm.webp",
         cam: "zoom-slow",
         fxShader: "none",
+        effect: (s) => {
+          if (!s.flags) s.flags = {};
+          s.flags.cafeTopics = {};
+        },
         role: "masha",
         speaker: "Маша",
         text: "Сижу, смотрю на тебя и поверить не могу. Глаза один в один отцовские, серьёзные такие, глубокие. Рассказывай, как ты вообще нашёл мой номер через столько лет?"
       },
       {
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth_no_masha_cup.webp",
+        sprite: "./assets/sprites/masha/cafe_sip_coffee.webp",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
         text: "Тётя Валя со второго этажа нашего старого дома помогла. Написал ей письмо весной, а она ответила, что случайно встретила тебя пару лет назад у аптеки и записала телефон. Я до последнего боялся звонить… Думал, ты вообще не захочешь вспоминать нашу семью."
       },
       {
-        sprite: "./assets/sprites/masha/cafe_warm.webp",
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
+        sprite: "./assets/sprites/masha/cafe_laugh.webp",
         role: "masha",
         speaker: "Маша",
         text: "Дурак ты, {mc_dim}. Большой, а всё такой же глупый. Я и есть твоя семья!"
@@ -188,46 +205,55 @@ export const scene_intro_3 = {
         sprite: "./assets/sprites/masha/cafe_warm.webp",
         fxShader: "none",
         dynamicChoices: (state) => {
-          const asked = state.flags.cafeTopics || {};
-          const choices = [];
+          const asked = state.flags?.cafeTopics || {};
+          const allTopics = [
+            {
+              key: "veronika",
+              choice: {
+                text: "Спросить про маму Маши: «Как вы жили после того дня?»",
+                onPick: (s) => {
+                  s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), veronika: true };
+                },
+                goto: "Intro_3_topic_veronika"
+              }
+            },
+            {
+              key: "father",
+              choice: {
+                text: "Показать часы отца: «Ты ничего не знаешь, куда он исчез?»",
+                onPick: (s, api) => {
+                  s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), father: true };
+                  api.addClue("clue_father_week");
+                },
+                goto: "Intro_3_topic_father"
+              }
+            },
+            {
+              key: "job",
+              choice: {
+                text: "Спросить о её жизни: «А ты чем сейчас занимаешься в Москве?»",
+                onPick: (s, api) => {
+                  s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), job: true };
+                  api.addClue("clue_realtor_cover");
+                },
+                goto: "Intro_3_topic_job"
+              }
+            }
+          ];
 
-          if (!asked.veronika) {
-            choices.push({
-              text: "Спросить про маму Маши: «Как вы жили после того дня?»",
-              onPick: (s) => {
-                s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), veronika: true };
-              },
-              goto: "Intro_3_topic_veronika"
-            });
-          }
-
-          if (!asked.father) {
-            choices.push({
-              text: "Показать часы отца: «Ты ничего не знаешь, куда он исчез?»",
-              onPick: (s, api) => {
-                s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), father: true };
-                api.addClue("clue_father_week");
-              },
-              goto: "Intro_3_topic_father"
-            });
-          }
-
-          if (!asked.job) {
-            choices.push({
-              text: "Спросить о её жизни: «А ты чем сейчас занимаешься в Москве?»",
-              onPick: (s, api) => {
-                s.flags.cafeTopics = { ...(s.flags.cafeTopics || {}), job: true };
-                api.addClue("clue_realtor_cover");
-              },
-              goto: "Intro_3_topic_job"
-            });
-          }
+          const choices = allTopics
+            .filter((item) => !asked[item.key])
+            .map((item) => item.choice);
 
           if (asked.veronika && asked.father && asked.job) {
             choices.push({
               text: "Допить кофе: «Спасибо, что пришла. Мне пора до закрытия метро…»",
               goto: "Intro_3_depart"
             });
+          }
+
+          if (choices.length === 0) {
+            choices.push(...allTopics.map((item) => item.choice));
           }
 
           return choices;
@@ -238,6 +264,8 @@ export const scene_intro_3 = {
 
     Intro_3_topic_veronika: [
       {
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
+        sprite: "./assets/sprites/masha/cafe_thoughtful.webp",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -250,17 +278,21 @@ export const scene_intro_3 = {
         text: "На полгода уезжали к бабушке в Тверь. Мама продала ту квартиру почти за бесценок, чтобы раздать долги по счетам. Я первое время каждый вечер ревела в подушку и просила забрать тебя обратно… Но мама отрезала как ножом: «Чужая кровь, чужая беда. У меня нет сил тянуть двоих»."
       },
       {
+        sprite: "./assets/sprites/masha/cafe_thoughtful.webp",
         role: "masha",
         speaker: "Маша",
         text: "А когда мне исполнилось восемнадцать и я сама пошла в опеку искать тебя, меня даже на порог архива не пустили. По документам родители так и не успели оформить усыновление: разные фамилии, ноль родства на бумаге. Для чиновников я была просто посторонней девчонкой с улицы."
       },
       {
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth_no_masha_cup.webp",
+        sprite: "./assets/sprites/masha/cafe_sip_coffee.webp",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
         text: "А твоя мама сейчас где? Вы общаетесь?"
       },
       {
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_tease.webp",
         role: "masha",
         speaker: "Маша",
@@ -295,6 +327,7 @@ export const scene_intro_3 = {
         text: "Я не знаю всей правды, {mc_dim}. Честно. В ту последнюю неделю дядя Витя ходил сам не свой: почти не спал, выходил звонить на лестницу и проверял замки по три раза за ночь. А потом мама открыла шкатулку с отложенными деньгами, а там пусто и его документов нет."
       },
       {
+        sprite: "./assets/sprites/masha/cafe_thoughtful.webp",
         role: "masha",
         speaker: "Маша",
         text: "Может, вляпался во что-то по работе, может, прижали серьёзные люди… Но с того вечера от него не пришло ни строчки. Будто человек шагнул в туман и пропал."
@@ -312,6 +345,7 @@ export const scene_intro_3 = {
     Intro_3_topic_job: [
       {
         // *#В сумочке вибрирует второй телефон; Маша касается чокера*
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_nervous.webp",
         fx: "phone_buzz",
         role: "masha",
@@ -321,8 +355,7 @@ export const scene_intro_3 = {
       {
         // *#Крупный план столика: Маша кладёт второй iPhone экраном вниз*
         bg: "./assets/story/intro_3/secret_call.webp",
-        video: "./assets/videos/oneshots/secret_call_5s.mp4",
-        videoMode: "once",
+        video: null,
         cam: "zoom-slow",
         sprite: null,
         role: "masha",
@@ -330,9 +363,9 @@ export const scene_intro_3 = {
         text: "Сама себе хозяйка, процент со сделок хороший, вот и приоделась немного. Просто клиенты у меня сплошь занятые мужчины. Днём у них совещания, поэтому показы вечно ставят на поздний вечер или в закрытых ресторанах. Приходится держать марку!"
       },
       {
-        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth_no_masha_cup.webp",
         video: null,
-        sprite: "./assets/sprites/masha/cafe_nervous.webp",
+        sprite: "./assets/sprites/masha/cafe_sip_coffee.webp",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -351,6 +384,7 @@ export const scene_intro_3 = {
     Intro_3_depart: [
       {
         // *#Маша накрывает ладонью запястье ГГ, не давая встать*
+        bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_tease.webp",
         fx: "cloth",
         role: "masha",
@@ -364,7 +398,7 @@ export const scene_intro_3 = {
         text: "Ну… У меня направление в общагу в Текстильщиках, только заселение с понедельника. Ничего страшного, переночую пару ночей в хостеле у вокзала, подъёмных хватит."
       },
       {
-        sprite: "./assets/sprites/masha/cafe_tease.webp",
+        sprite: "./assets/sprites/masha/cafe_shock.webp",
         role: "masha",
         speaker: "Маша",
         text: "Ты с ума сошёл?! В привокзальном клоповнике в день своего совершеннолетия при живой старшей сестре в Москве?! Даже слушать не стану. Берёшь рюкзак и едешь ко мне."
@@ -376,7 +410,7 @@ export const scene_intro_3 = {
         text: "Маш, ну неудобно же! Мы столько лет не виделись, у тебя своя взрослая жизнь, а тут я свалился как снег на голову…"
       },
       {
-        sprite: "./assets/sprites/masha/cafe_warm.webp",
+        sprite: "./assets/sprites/masha/cafe_laugh.webp",
         role: "masha",
         speaker: "Маша",
         text: "Цыц, я на четыре года старше, со мной спорить бесполезно! У меня в гостиной диван размером со взлётную полосу, места полно. Только…"

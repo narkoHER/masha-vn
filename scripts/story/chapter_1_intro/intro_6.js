@@ -10,6 +10,7 @@ export const scene_intro_6 = {
       {
         location: "МОСКВА • 07:30 УТРА",
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
         ambience: "morning",
@@ -24,6 +25,7 @@ export const scene_intro_6 = {
         bg: "./assets/story/intro_6/01_shower_door_ajar.webp",
         video: "./assets/videos/loops/shower_door_ajar_5s.mp4",
         videoMode: "loop",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
         ambience: "shower",
@@ -37,6 +39,7 @@ export const scene_intro_6 = {
         bg: "./assets/story/intro_6/02_shower_low_angle.webp",
         video: "./assets/videos/oneshots/shower_low_angle_5s.mp4",
         videoMode: "once",
+        sprite: null,
         cam: "pan-up-reveal",
         fxShader: "shower_steam",
         fx: "heartbeat",
@@ -46,10 +49,24 @@ export const scene_intro_6 = {
         text: "Она забыла повернуть защёлку… В двух шагах за мокрым стеклом кабины в косых солнечных лучах стоит Маша, убирая со лба тяжёлые золотистые пряди под струями воды."
       },
       {
+        // *#Кадр 2b: боковой профиль за запотевшим стеклом под тёплыми струями воды*
+        bg: "./assets/story/intro_6/02b_shower_profile_water.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "shower_steam",
+        fx: "heartbeat",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Маша запрокидывает голову и подставляет шею и плечи горячим струям; мокрые капли чертят дорожки по спине за матовым стеклом, а пар затягивает зеркальную стену."
+      },
+      {
         // *#Кадр 3: верхний ракурс под тропической лейкой*
         bg: "./assets/story/intro_6/03_shower_high_angle.webp",
         video: "./assets/videos/loops/shower_high_angle_5s.mp4",
         videoMode: "loop",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
         fx: "heartbeat",
@@ -85,6 +102,7 @@ export const scene_intro_6 = {
         bg: "./assets/story/intro_6/04_shower_steamy_mirror.webp",
         video: "./assets/videos/oneshots/steamy_mirror_5s.mp4",
         videoMode: "once",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
         fx: "glass_clink",
@@ -110,6 +128,7 @@ export const scene_intro_6 = {
         location: "ЗА ДВЕРЬЮ ВАННОЙ • 07:34",
         bg: "./assets/locations/penthouse/livingroom/morning_sun.webp",
         video: null,
+        sprite: null,
         fxShader: "morning_sun",
         fx: "door",
         role: "mc",
@@ -134,6 +153,7 @@ export const scene_intro_6 = {
         location: "КОРИДОР И ГАРДЕРОБНАЯ • 07:36",
         bg: "./assets/story/intro_6/towel_high_loyalty.webp",
         video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
         ambience: "morning",
@@ -176,6 +196,7 @@ export const scene_intro_6 = {
         text: "Честно говоря, Маш, ты даже в одном полотенце выглядишь так, что там все забудут, зачем собрались. Но светлый жакет тебе очень идёт."
       },
       {
+        sprite: "./assets/sprites/masha/towel_blush.webp",
         role: "masha",
         speaker: "Маша",
         text: "Ого, да ты ещё и комплименты делать умеешь, когда осмелеешь! Засчитано, иди включай кофемашину на кухне, через пять минут выхожу завтракать!"
@@ -189,6 +210,7 @@ export const scene_intro_6 = {
       {
         location: "У ДВЕРИ ВАННОЙ • 07:36",
         bg: "./assets/story/intro_6/towel_low_loyalty.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
         ambience: "morning",
@@ -257,10 +279,11 @@ export const scene_intro_6 = {
         text: "Пальцы моментально холодеют. Часовая мастерская на Арбате в двадцати минутах ходьбы отсюда. И неизвестный мужчина, который полгода назад выяснял дату моего выхода на свободу?! Неужели отец всё это время был жив и ходил со мной по одному городу?!"
       },
       {
-        // *#Трель видеодомофона, на экране появляется Ленка с двумя стаканами кофе*
+        // *#Трель видеодомофона, на экране появляется Ленка со стаканом рафа*
         location: "ПРИХОЖАЯ • 07:52",
         bg: "./assets/story/intro_6/lenka_intercom.webp",
         video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "none",
         fx: "intercom",
@@ -290,6 +313,8 @@ export const scene_intro_6 = {
         text: "Ну что, подруга, открывай двери! Я привезла лучший раф с Патриарших и горю желанием взглянуть в глаза твоему таинственному младшему братику!"
       },
       {
+        bg: "./assets/locations/penthouse/foyer_morning.webp",
+        sprite: null,
         fx: "door",
         role: "mct",
         speaker: "{mc}",

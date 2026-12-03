@@ -33,6 +33,7 @@ export const scene_ch2_1 = {
       },
       {
         bg: "./assets/story/ch2/02_kitchen_trio_coffee.webp",
+        sprite: null,
         cam: "zoom-slow",
         role: "lenka",
         speaker: "Ленка",
@@ -41,19 +42,32 @@ export const scene_ch2_1 = {
       },
       {
         bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
-        sprite: "./assets/sprites/masha/cafe_nervous.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/intrigued.webp",
+          right: "./assets/sprites/masha/jacket_nervous.webp",
+          active: "right"
+        },
         role: "masha",
         speaker: "Маша",
-        text: "Лена, выдохни и поставь стаканы на остров. Ты зачем вообще примчалась в восемь утра без звонка?"
+        text: "Лена, выдохни и поставь стакан на остров. Ты зачем вообще примчалась в восемь утра без звонка?"
       },
       {
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_nervous.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
         text: "Как зачем? Проверить, жива ли моя лучшая подруга после вчерашнего выезда, и посмотреть на твоего таинственного родственника! Ну что, {mc}, признавайся: сестра тебя тут уже построила по стойке смирно?"
       },
       {
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_nervous.webp",
+          active: "both"
+        },
         choices: [
           {
             text: "Выдержать её взгляд в упор: «Меня сложно построить. Но кофе кстати»",
@@ -80,7 +94,12 @@ export const scene_ch2_1 = {
 
     Ch2_1_alpha: [
       {
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/intrigued.webp",
+          right: "./assets/sprites/masha/jacket_nervous.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
@@ -92,7 +111,12 @@ export const scene_ch2_1 = {
 
     Ch2_1_vanilla: [
       {
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/tease.webp",
+          right: "./assets/sprites/masha/jacket_warm.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
@@ -104,8 +128,13 @@ export const scene_ch2_1 = {
 
     Ch2_1_call: [
       {
+        bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
         fx: "phone_buzz",
-        sprite: "./assets/sprites/masha/cafe_nervous.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_nervous.webp",
+          active: "right"
+        },
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -126,25 +155,40 @@ export const scene_ch2_1 = {
         text: "Опять тот самый «клиент»? Маш, ты же толком не спала после ночи."
       },
       {
+        bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_warm.webp",
+          active: "right"
+        },
         role: "masha",
         speaker: "Маша",
         text: "Там буквально на сорок минут, поставлю две подписи и пулей назад! {mc_dim}, позавтракай нормально и никуда не уходи. А ты, Ленка…"
       },
       {
         bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
-        sprite: "./assets/sprites/lenka/smirk.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "left"
+        },
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
         text: "Да сижу я тише травы, допиваю свой раф! Беги давай, деловая колбаса, присмотрю за твоим сокровищем в лучшем виде."
       },
       {
-        sprite: "./assets/sprites/masha/cafe_nervous.webp",
+        sprites: {
+          left: "./assets/sprites/lenka/smirk.webp",
+          right: "./assets/sprites/masha/jacket_strict.webp",
+          active: "right"
+        },
         role: "masha",
         speaker: "Маша",
         text: "Я серьёзно, Лена! Без твоих фирменных шуточек. Через сорок минут буду дома!"
       },
       {
+        bg: "./assets/locations/penthouse/foyer_morning.webp",
         fx: "door",
         sprite: null,
         role: "mct",

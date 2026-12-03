@@ -24,8 +24,8 @@ export const scene_intro_5 = {
         // *#01:42 ночи: замок тихо пищит, в проёме прихожей появляется Маша в сапфировом платье*
         location: "МОСКВА • 01:42",
         bg: "./assets/story/intro_5/01_doorway_wide.webp",
-        video: "./assets/videos/oneshots/doorway_arrival_5s.mp4",
-        videoMode: "once",
+        video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         fx: "lock_beep",
@@ -38,6 +38,7 @@ export const scene_intro_5 = {
         // *#Нижний ракурс: туфли на шпильке в опущенной руке, босые шаги по паркету*
         bg: "./assets/story/intro_5/02_low_heels_hem.webp",
         video: null,
+        sprite: null,
         cam: "pan-up-reveal",
         fxShader: "moscow_city_calm",
         fx: "cloth",
@@ -49,6 +50,7 @@ export const scene_intro_5 = {
       {
         // *#POV сквозь полуопущенные ресницы с дивана*
         bg: "./assets/story/intro_5/03_sofa_lashes_pov.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         fx: "heartbeat",
@@ -83,6 +85,7 @@ export const scene_intro_5 = {
     Intro_5_sleep: [
       {
         bg: "./assets/story/intro_5/03_sofa_lashes_pov.webp",
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         role: "masha",
@@ -90,10 +93,10 @@ export const scene_intro_5 = {
         text: "Уснул всё-таки, чудо упрямое… Спи, братец. Хоть один нормальный мужчина в этом доме, которому от меня ничего не нужно."
       },
       {
-        // *#Общий план от дивана: Маша подходит к панорамному окну Москва-Сити*
+        // *#Кадр 1 (04): общий план от дивана — Маша подходит к панорамному окну Москва-Сити*
         bg: "./assets/story/intro_5/04_window_silhouette.webp",
-        video: "./assets/videos/oneshots/window_silhouette_5s.mp4",
-        videoMode: "once",
+        video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         fx: "cloth",
@@ -103,10 +106,10 @@ export const scene_intro_5 = {
         text: "Думая, что я крепко сплю, она оставляет туфли у кресла, отходит к самому стеклу напротив башен Сити и перекидывает волну волос на одно плечо, заводя пальцы за спину."
       },
       {
-        // *#Макро-ракурс: бегунок потайной молнии скользит вниз вдоль спины*
+        // *#Кадр 2 (05): макро-ракурс — бегунок потайной молнии скользит вниз вдоль спины*
         bg: "./assets/story/intro_5/05_macro_spine_zipper.webp",
-        video: "./assets/videos/oneshots/spine_zipper_5s.mp4",
-        videoMode: "once",
+        video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         fx: "cloth",
@@ -116,33 +119,155 @@ export const scene_intro_5 = {
         text: "В тишине комнаты слышно, как расходится потайная молния. Боюсь даже сглотнуть, чтобы не выдать себя дыханием."
       },
       {
-        // *#Нижний ракурс: сапфировый шёлк опадает к босым ступням*
+        // *#Кадр 3 (05b): сапфировые бретели мягко соскальзывают с плеч*
+        bg: "./assets/story/intro_5/05b_dress_slips_shoulders.webp",
+        video: null,
+        sprite: null,
+        cam: "pan-up-reveal",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Тонкие бретели соскальзывают с её хрупких плеч, открывая плавный изгиб лопаток в холодном синем сиянии башен Сити."
+      },
+      {
+        // *#Кадр 4 (05c): сапфировый шёлк опускается ниже бёдер, открывая спину и белое кружево*
+        bg: "./assets/story/intro_5/05c_dress_slides_hips.webp",
+        video: null,
+        sprite: null,
+        cam: "pan-up-reveal",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Она берётся за края расстёгнутого платья и медленно стягивает тяжёлый тёмно-синий шёлк ниже талии и бёдер. В неоновом отсвете Сити проступает тонкое белое кружево."
+      },
+      {
+        // *#Кадр 5 (06): нижний ракурс — платье опадает к босым ступням*
         bg: "./assets/story/intro_5/06_low_silk_stockings.webp",
-        video: "./assets/videos/oneshots/silk_stockings_5s.mp4",
-        videoMode: "once",
+        video: null,
+        sprite: null,
         cam: "pan-up-reveal",
         fxShader: "moscow_city_calm",
         fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
-        text: "Бретели соскальзывают с плеч, и тёмный шёлк мягко ложится у её босых ступней на ковёр. В контровом свете высоток она остаётся в тонком светлом кружеве и чулках."
+        text: "Шёлк мягким кольцом ложится на ковёр у её босых ступней. В контровом свете высоток она остаётся в светлом цветочном кружеве и высоких белых чулках."
       },
       {
-        // *#Ракурс через отражение в тёмном панорамном стекле*
+        // *#Кадр 6 (06b): низкий ракурс — Маша переступает платье и наклоняется поднять шёлк с ковра*
+        bg: "./assets/story/intro_5/06b_step_out_dress.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Она осторожно переступает из тёмно-синего кольца ткани и грациозно наклоняется к ковру за платьем — сердце бьётся так громко, что, кажется, слышно даже у окна."
+      },
+      {
+        // *#Кадр 7 (07): отражение у тёмного панорамного стекла*
         bg: "./assets/story/intro_5/07_glass_reflection.webp",
         video: null,
+        sprite: null,
         cam: "zoom-slow",
         fxShader: "moscow_city_calm",
         fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
-        text: "В тёмном окне поверх огней города отражается её силуэт. Она устало разминает шею, прислоняется ладонью к холодному стеклу и прикрывает глаза. Смотреть на неё так тайком стыдно до горячих ушей, но отвернуться просто нет сил."
+        text: "Перебросив платье на диван, она подходит к самому окну и прислоняется ладонью к холодному стеклу. Смотреть на неё так тайком стыдно до горячих ушей, но отвести взгляд просто нет сил."
       },
       {
-        // *#Маша наклоняется над диваном и поправляет плед на плече Артёма*
-        bg: "./assets/story/intro_5/03_sofa_lashes_pov.webp",
+        // *#Кадр 8 (07b): макро со спины — пальцы расстёгивают крючок белого кружевного лифчика*
+        bg: "./assets/story/intro_5/07b_bra_clasp_macro.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Маша перекидывает волосы наперёд, заводит руки за спину и одним привычным движением расстёгивает тонкую застёжку белого кружевного лифчика."
+      },
+      {
+        // *#Кадр 9 (07c): расстёгнутый пояс расходится, белые лямки соскальзывают с плеч*
+        bg: "./assets/story/intro_5/07c_bra_straps_slide.webp",
+        video: null,
+        sprite: null,
+        cam: "pan-up-reveal",
+        fxShader: "moscow_city_calm",
+        fx: "heartbeat",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Края кружева расходятся поперёк тёплой кожи, и узкие белые бретельки одна за другой соскальзывают с плеч вдоль рук."
+      },
+      {
+        // *#Кадр 10 (07d): голая спина напротив огней Сити, снятый лифчик свисает с пальцев*
+        bg: "./assets/story/intro_5/07d_bra_off_back_view.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
+        fx: "heartbeat",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "На секунду она замирает перед огромным ночным окном с совершенно голой спиной — только чёрный чокер на шее, белый кружевной бюстгальтер лениво свисает с её пальцев у бедра."
+      },
+      {
+        // *#Кадр 11 (07e): контровой силуэт — бросает лифчик на платье и поправляет волосы*
+        bg: "./assets/story/intro_5/07e_bra_drop_side_silh.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Она опускает лифчик на сброшенное сапфировое платье, поднимает руку и встряхивает золотыми волнами волос — в синем контурном свете я даже не дышу под пледом."
+      },
+      {
+        // *#Кадр 12 (07f): стягивает белый чулок с поднятой ноги ниже колена*
+        bg: "./assets/story/intro_5/07f_stocking_peel_chair.webp",
+        video: null,
+        sprite: null,
+        cam: "pan-up-reveal",
+        fxShader: "moscow_city_calm",
+        fx: "cloth",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Потом приподнимает ногу, подхватывает обеими руками кружевную резинку чулка и плавно стягивает тонкий белый шёлк вниз с гладкого бедра."
+      },
+      {
+        // *#Кадр 13 (07g): без чулок и лифчика, босые ноги и взгляд через голое плечо*
+        bg: "./assets/story/intro_5/07g_stocking_off_bare_legs.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
+        fx: "heartbeat",
+        role: "mct",
+        speaker: "{mc}",
+        portraitMood: "shy",
+        text: "Оба чулка отправляются на диван к лифчику и платью. В одних белых кружевных трусиках, босиком по мягкому ворсу, она на миг оборачивается через голое плечо проверить, крепко ли я сплю — ресницы чуть дрожат, пока я сдерживаю дыхание."
+      },
+      {
+        // *#Кадр 14 (07h): в тёмно-синем коротком шёлковом халатике поправляет плед у дивана*
+        bg: "./assets/story/intro_5/07h_tuck_blanket_robe.webp",
+        video: null,
+        sprite: null,
+        cam: "zoom-slow",
+        fxShader: "moscow_city_calm",
         fx: "cloth",
         role: "masha",
         speaker: "Маша (шёпотом)",
@@ -152,7 +277,7 @@ export const scene_intro_5 = {
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
-        text: "Прядь её волос щекочет мне висок, когда она поправляет сползший плед на плече и бесшумно уходит к себе. А я ещё полчаса лежу глядя в потолок и слушаю, как колотится сердце."
+        text: "Накинув короткий шёлковый халатик, она тихо подходит, задерживает тёплый взгляд на мне и осторожно поправляет сползший край пледа на плече. Когда дверь в её спальню бесшумно закрывается, я ещё полчаса смотрю в потолок и слушаю, как колотится сердце."
       },
       { goto: "Intro_5_end" }
     ],
@@ -185,7 +310,7 @@ export const scene_intro_5 = {
         text: "Отвыкла я, чтобы дома кто-то ждал и спрашивал, как доехала… Извини, если пахнет шампанским. Пришлось весь вечер держать улыбку перед тяжёлыми людьми, голова гудит, и сна ни в одном глазу."
       },
       {
-        sprite: "./assets/sprites/masha/cafe_tease.webp",
+        sprite: "./assets/sprites/masha/night_sapphire_tease.webp",
         role: "masha",
         speaker: "Маша",
         text: "Слушай, Соколов, раз уж нам обоим не спится… Помнишь, как я в десять лет гадала тебе под одеялом с фонариком на «будущую невесту»? Двигай ноги, у меня в ящике подарочная колода лежит. Раскину тебе взрослый расклад на Четырёх Королев!"
@@ -198,8 +323,7 @@ export const scene_intro_5 = {
       },
       {
         bg: "./assets/story/intro_5/08_cards_table_pov.webp",
-        video: "./assets/videos/oneshots/cards_table_pov_5s.mp4",
-        videoMode: "once",
+        video: null,
         sprite: null,
         cam: "zoom-slow",
         fx: "cloth",
@@ -274,6 +398,8 @@ export const scene_intro_5 = {
 
     Intro_5_sofa_choice: [
       {
+        bg: "./assets/story/intro_5/awake_sofa.webp",
+        sprite: null,
         fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
@@ -304,6 +430,8 @@ export const scene_intro_5 = {
 
     Intro_5_alpha: [
       {
+        bg: "./assets/story/intro_5/awake_sofa.webp",
+        sprite: null,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -323,7 +451,7 @@ export const scene_intro_5 = {
       {
         bg: "./assets/locations/penthouse/livingroom/night_clear.webp",
         video: null,
-        sprite: "./assets/sprites/masha/night_sapphire.webp",
+        sprite: "./assets/sprites/masha/night_sapphire_blush.webp",
         role: "masha",
         speaker: "Маша",
         text: "Да уж… Пожалуй, мне правда пора в спальню, пока шампанское окончательно не ударило в голову. Спокойной ночи, защитник."
@@ -334,6 +462,8 @@ export const scene_intro_5 = {
 
     Intro_5_vanilla: [
       {
+        bg: "./assets/story/intro_5/awake_sofa.webp",
+        sprite: null,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -347,7 +477,7 @@ export const scene_intro_5 = {
       {
         bg: "./assets/locations/penthouse/livingroom/night_clear.webp",
         video: null,
-        sprite: "./assets/sprites/masha/night_sapphire.webp",
+        sprite: "./assets/sprites/masha/night_sapphire_blush.webp",
         role: "masha",
         speaker: "Маша",
         text: "Спасибо тебе за этот вечер, родной. Спи крепко, завтра начнём твою новую московскую жизнь."
