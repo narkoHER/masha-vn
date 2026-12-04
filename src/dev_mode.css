@@ -1,15 +1,15 @@
 /* ==================== РЕЖИМ РАЗРАБОТЧИКА (REN'PY LIVE INSPECTOR) ==================== */
-body.dev-mode-enabled .stage-sprite {
+body.dev-mode-enabled .stage-sprite:not(.stage-sprite-dual) {
   transform: translateX(calc(-50% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
   transform-origin: bottom center;
 }
 
 body.dev-mode-enabled .stage-sprite.pos-sidewalk-right {
-  transform: translateX(calc(-28% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-42% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-awning-right {
-  transform: translateX(calc(-30% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-40% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-booth-seated {
@@ -17,19 +17,19 @@ body.dev-mode-enabled .stage-sprite.pos-booth-seated {
 }
 
 body.dev-mode-enabled .stage-sprite.pos-living-floor {
-  transform: translateX(calc(-26% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-42% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-bedroom-closet {
-  transform: translateX(calc(-24% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-40% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-kitchen-counter {
-  transform: translateX(calc(-34% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-44% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-park-path {
-  transform: translateX(calc(-46% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-54% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 body.dev-mode-enabled .stage-sprite.pos-katya-full {
@@ -37,7 +37,7 @@ body.dev-mode-enabled .stage-sprite.pos-katya-full {
 }
 
 body.dev-mode-enabled .stage-sprite.pos-katya-bakery {
-  transform: translateX(calc(-32% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
+  transform: translateX(calc(-36% + var(--dev-spr-x, 0%))) translateY(var(--dev-spr-y, 0%)) scale(var(--dev-spr-scale, 1));
 }
 
 /* Плавающая кнопка возврата панели в свёрнутом состоянии */

@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=5.1";
-import { FxEngine } from "./fx.js?v=5.1";
+import { sound } from "./audio.js?v=5.2";
+import { FxEngine } from "./fx.js?v=5.2";
 import {
   ITEMS_CATALOG,
   CLUES_CATALOG,
@@ -9,8 +9,8 @@ import {
   countExploredSandboxGoals,
   getHotspotSequence,
   buildPostPhoneUnlockSequence
-} from "../scripts/sandbox/penthouse_free_roam.js?v=5.1";
-import { buildFullStoryScript } from "../scripts/story/index.js?v=5.1";
+} from "../scripts/sandbox/penthouse_free_roam.js?v=5.2";
+import { buildFullStoryScript } from "../scripts/story/index.js?v=5.2";
 
 // Условная подгрузка полифилла Popover API строго по современному стандарту
 let popoverReadyPromise = Promise.resolve();
@@ -53,7 +53,7 @@ function isStoryCgBg(bgPath) {
   return normalizeDevGameRel(bgPath).startsWith("story/");
 }
 
-const ASSET_BUILD_VERSION = "5.1";
+const ASSET_BUILD_VERSION = "5.2";
 
 function withDevVersion(rawPath) {
   if (!rawPath) return rawPath;
@@ -1014,8 +1014,98 @@ function setCleanFrame(active) {
 
 // ==================== ВИЗУАЛЬНАЯ СЦЕНА (ФОН, ВИДЕО KLING 2.5, КАМЕРА, СПРАЙТ) ====================
 let currentDisplayedBgUrl = "";
+let currentDisplayedBgPath = "";
 let currentDisplayedVideoUrl = "";
 let currentRequestedBgPath = "";
+let activeBgTransition = { seq: 0, promise: Promise.resolve(), resolve: () => {} };
+
+function isSameLocationVariant(prevBgPath, nextBgPath) {
+  if (!prevBgPath || !nextBgPath) return false;
+  if (isStoryCgBg(prevBgPath) || isStoryCgBg(nextBgPath)) return false;
+  const prevRel = normalizeDevGameRel(prevBgPath);
+  const nextRel = normalizeDevGameRel(nextBgPath);
+  if (prevRel === nextRel) return true;
+  return (
+    prevRel.includes("locations/malaya_bronnaya/cafe_booth") &&
+    nextRel.includes("locations/malaya_bronnaya/cafe_booth")
+  );
+}
+
+function preloadAndDecodeUrl(url, timeoutMs = 650) {
+  if (!url) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = url;
+    if (img.complete) {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(done);
+      } else {
+        done();
+      }
+    }
+  });
+}
+
+function waitForElementOpacityTransition(el, fallbackMs = 420) {
+  if (!el || typeof el.getAnimations !== "function") {
+    return new Promise((resolve) => setTimeout(resolve, fallbackMs));
+  }
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      const opacityAnims = el
+        .getAnimations()
+        .filter((a) => a.transitionProperty === "opacity" || (!("transitionProperty" in a) && a.playState === "running"));
+      if (opacityAnims.length === 0) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, fallbackMs);
+      Promise.allSettled(opacityAnims.map((a) => a.finished)).finally(done);
+    });
+  });
+}
+
+function revealSpriteEl(imgEl, resolvedUrl, wasHidden, onLoaded) {
+  if (!imgEl || !resolvedUrl) return;
+  imgEl.onload = onLoaded || null;
+  if (wasHidden) {
+    imgEl.classList.add("is-entering");
+    imgEl.src = resolvedUrl;
+    imgEl.hidden = false;
+    void imgEl.offsetWidth;
+    requestAnimationFrame(() => {
+      if (!imgEl.hidden) imgEl.classList.remove("is-entering");
+    });
+  } else {
+    imgEl.classList.remove("is-entering");
+    imgEl.src = resolvedUrl;
+    imgEl.hidden = false;
+  }
+}
 
 function stopStageVideoDom() {
   if (!dom.stageVideo) return;
@@ -1129,6 +1219,12 @@ async function applyStageBackground(bgPath, camMode = "none", opts = {}) {
   }
   state.lastCam = camMode || "none";
   const cgCheckBg = opts.preserveStateBg ? state.lastBg || bgPath : bgPath;
+  const prevRel = normalizeDevGameRel(currentDisplayedBgPath);
+  const nextRel = normalizeDevGameRel(bgPath);
+  const isRealBgChange = Boolean(currentDisplayedBgUrl) && Boolean(nextRel) && prevRel !== nextRel;
+  const needsSpriteGate = isRealBgChange && !isSameLocationVariant(currentDisplayedBgPath, bgPath);
+
+  const prevResolve = activeBgTransition.resolve;
   if (isStoryCgBg(cgCheckBg)) {
     if (state.lastSprite || !dom.stageSprite.hidden) {
       applyStageSprite(null);
@@ -1136,59 +1232,86 @@ async function applyStageBackground(bgPath, camMode = "none", opts = {}) {
     if (state.lastSprites || !dom.stageSpriteLeft?.hidden || !dom.stageSpriteRight?.hidden) {
       applyStageSprites(null);
     }
+  } else if (needsSpriteGate) {
+    // Прячем старый спрайт сразу при смене фона/CG, не сбрасывая целевое состояние следующего шага
+    clearSingleSpriteDom();
+    clearDualSpritesDom();
   }
 
-  const resolved = await resolveAssetUrl(bgPath);
-  if (reqSeq !== bgApplySeq) return;
-  if (!resolved) {
-    dom.stagePlaceholder.hidden = false;
-    dom.stagePlaceholderLabel.textContent = state.location || "Москва";
-    return;
+  if (needsSpriteGate || !currentDisplayedBgUrl) {
+    let resolveTransition;
+    const promise = new Promise((r) => {
+      resolveTransition = r;
+    });
+    activeBgTransition = { seq: reqSeq, promise, resolve: resolveTransition };
   }
+  prevResolve();
 
-  dom.stagePlaceholder.hidden = true;
+  try {
+    const resolved = await resolveAssetUrl(bgPath);
+    if (reqSeq !== bgApplySeq) return;
+    if (!resolved) {
+      dom.stagePlaceholder.hidden = false;
+      dom.stagePlaceholderLabel.textContent = state.location || "Москва";
+      return;
+    }
 
-  const camClasses = ["cam-zoom-slow", "cam-pan-up-reveal", "cam-sepia", "cam-dim"];
-  const nextCamClass =
-    camMode === "zoom-slow"
-      ? "cam-zoom-slow"
-      : camMode === "pan-up-reveal"
-        ? "cam-pan-up-reveal"
-        : camMode === "sepia"
-          ? "cam-sepia"
-          : camMode === "dim"
-            ? "cam-dim"
-            : "";
+    await preloadAndDecodeUrl(resolved);
+    if (reqSeq !== bgApplySeq) return;
 
-  if (currentDisplayedBgUrl && currentDisplayedBgUrl !== resolved) {
-    dom.stageBgBack.src = currentDisplayedBgUrl;
-    dom.stageBg.classList.add("is-fading-in");
-    dom.stageBg.onload = () => {
-      if (reqSeq === bgApplySeq) emitDevUpdate();
-    };
-    dom.stageBg.src = resolved;
+    dom.stagePlaceholder.hidden = true;
 
-    requestAnimationFrame(() => {
-      if (reqSeq !== bgApplySeq) return;
+    const camClasses = ["cam-zoom-slow", "cam-pan-up-reveal", "cam-sepia", "cam-dim"];
+    const nextCamClass =
+      camMode === "zoom-slow"
+        ? "cam-zoom-slow"
+        : camMode === "pan-up-reveal"
+          ? "cam-pan-up-reveal"
+          : camMode === "sepia"
+            ? "cam-sepia"
+            : camMode === "dim"
+              ? "cam-dim"
+              : "";
+
+    if (currentDisplayedBgUrl && currentDisplayedBgUrl !== resolved) {
+      dom.stageBgBack.src = currentDisplayedBgUrl;
+      dom.stageBg.classList.add("is-fading-in");
+      void dom.stageBg.offsetWidth;
+      dom.stageBg.onload = () => {
+        if (reqSeq === bgApplySeq) emitDevUpdate();
+      };
+      dom.stageBg.src = resolved;
       dom.stageBg.classList.remove(...camClasses);
       if (nextCamClass) dom.stageBg.classList.add(nextCamClass);
-      requestAnimationFrame(() => {
-        if (reqSeq !== bgApplySeq) return;
-        dom.stageBg.classList.remove("is-fading-in");
-      });
-    });
-  } else {
-    dom.stageBg.onload = () => {
-      if (reqSeq === bgApplySeq) emitDevUpdate();
-    };
-    dom.stageBg.src = resolved;
-    dom.stageBgBack.src = resolved;
-    dom.stageBg.classList.remove(...camClasses, "is-fading-in");
-    if (nextCamClass) dom.stageBg.classList.add(nextCamClass);
-  }
 
-  currentDisplayedBgUrl = resolved;
-  emitDevUpdate();
+      await new Promise((r) => requestAnimationFrame(r));
+      if (reqSeq !== bgApplySeq) return;
+      dom.stageBg.classList.remove("is-fading-in");
+
+      await waitForElementOpacityTransition(dom.stageBg, 440);
+      if (reqSeq !== bgApplySeq) return;
+
+      dom.stageBgBack.src = resolved;
+      currentDisplayedBgUrl = resolved;
+      currentDisplayedBgPath = bgPath;
+      emitDevUpdate();
+    } else {
+      dom.stageBg.onload = () => {
+        if (reqSeq === bgApplySeq) emitDevUpdate();
+      };
+      dom.stageBg.src = resolved;
+      dom.stageBgBack.src = resolved;
+      dom.stageBg.classList.remove(...camClasses, "is-fading-in");
+      if (nextCamClass) dom.stageBg.classList.add(nextCamClass);
+      currentDisplayedBgUrl = resolved;
+      currentDisplayedBgPath = bgPath;
+      emitDevUpdate();
+    }
+  } finally {
+    if (activeBgTransition.seq === reqSeq) {
+      activeBgTransition.resolve();
+    }
+  }
 }
 
 const SPRITE_POS_CLASSES = [
@@ -1238,7 +1361,7 @@ function clearSingleSpriteDom() {
   dom.stageSprite.onload = null;
   dom.stageSprite.hidden = true;
   dom.stageSprite.removeAttribute("src");
-  dom.stageSprite.classList.remove(...SPRITE_POS_CLASSES);
+  dom.stageSprite.classList.remove("is-entering", ...SPRITE_POS_CLASSES);
 }
 
 function clearDualSpriteSide(imgEl) {
@@ -1246,7 +1369,7 @@ function clearDualSpriteSide(imgEl) {
   imgEl.onload = null;
   imgEl.hidden = true;
   imgEl.removeAttribute("src");
-  imgEl.classList.remove(...DUAL_FOCUS_CLASSES);
+  imgEl.classList.remove("is-entering", ...DUAL_FOCUS_CLASSES);
 }
 
 function clearDualSpritesDom() {
@@ -1318,17 +1441,30 @@ async function applyStageSprites(spec, stepRole) {
     return;
   }
 
+  const gate = activeBgTransition;
+  await Promise.all([
+    resolvedLeft ? preloadAndDecodeUrl(resolvedLeft) : Promise.resolve(),
+    resolvedRight ? preloadAndDecodeUrl(resolvedRight) : Promise.resolve(),
+    gate.promise
+  ]);
+  if (gate !== activeBgTransition) {
+    await activeBgTransition.promise;
+  }
+
+  if (reqSeq !== spritesApplySeq || isStoryCgBg(state.lastBg) || !state.lastSprites) {
+    return;
+  }
+
   const applySide = (imgEl, resolvedUrl) => {
     if (!imgEl) return;
     if (!resolvedUrl) {
       clearDualSpriteSide(imgEl);
       return;
     }
-    imgEl.onload = () => {
+    const wasHidden = imgEl.hidden || !imgEl.getAttribute("src");
+    revealSpriteEl(imgEl, resolvedUrl, wasHidden, () => {
       if (reqSeq === spritesApplySeq) emitDevUpdate();
-    };
-    imgEl.src = resolvedUrl;
-    imgEl.hidden = false;
+    });
   };
 
   applySide(dom.stageSpriteLeft, resolvedLeft);
@@ -1361,12 +1497,22 @@ async function applyStageSprite(spritePath, explicitPos) {
     emitDevUpdate();
     return;
   }
+
+  const gate = activeBgTransition;
+  await Promise.all([preloadAndDecodeUrl(resolved), gate.promise]);
+  if (gate !== activeBgTransition) {
+    await activeBgTransition.promise;
+  }
+
+  if (reqSeq !== spriteApplySeq || state.lastSprite !== effectiveSprite || isStoryCgBg(state.lastBg)) {
+    return;
+  }
+
   syncSpritePlacement(explicitPos);
-  dom.stageSprite.onload = () => {
+  const wasHidden = dom.stageSprite.hidden || !dom.stageSprite.getAttribute("src");
+  revealSpriteEl(dom.stageSprite, resolved, wasHidden, () => {
     if (reqSeq === spriteApplySeq) emitDevUpdate();
-  };
-  dom.stageSprite.src = resolved;
-  dom.stageSprite.hidden = false;
+  });
   emitDevUpdate();
 }
 
@@ -1849,6 +1995,35 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
   runCurrentStoryStep();
 }
 
+function preloadUpcomingStoryAssets(blockId, stepIndex) {
+  const block = SCRIPT[blockId];
+  if (!Array.isArray(block)) return;
+  const candidates = [];
+  for (let offset = 1; offset <= 2; offset += 1) {
+    const nextStep = block[stepIndex + offset];
+    if (!nextStep) continue;
+    if (nextStep.goto && SCRIPT[nextStep.goto]?.[0]) {
+      candidates.push(SCRIPT[nextStep.goto][0]);
+    } else {
+      candidates.push(nextStep);
+    }
+  }
+  const curChoices = block[stepIndex]?.choices;
+  if (Array.isArray(curChoices)) {
+    curChoices.forEach((ch) => {
+      if (ch?.goto && SCRIPT[ch.goto]?.[0]) candidates.push(SCRIPT[ch.goto][0]);
+    });
+  }
+  for (const s of candidates) {
+    if (!s) continue;
+    if (s.bg) void resolveAssetUrl(s.bg);
+    if (s.videoEndBg) void resolveAssetUrl(s.videoEndBg);
+    if (s.sprite) void resolveAssetUrl(s.sprite);
+    if (s.sprites?.left) void resolveAssetUrl(s.sprites.left);
+    if (s.sprites?.right) void resolveAssetUrl(s.sprites.right);
+  }
+}
+
 function runCurrentStoryStep() {
   const block = SCRIPT[state.blockId];
   if (!block || state.stepIndex >= block.length) {
@@ -1892,6 +2067,7 @@ function runCurrentStoryStep() {
   dom.gameScreen.classList.remove("is-inspecting-spot");
 
   applyStepPresentation(step);
+  preloadUpcomingStoryAssets(state.blockId, state.stepIndex);
 
   if (step.choices || typeof step.dynamicChoices === "function") {
     const resolvedChoices =
@@ -3520,7 +3696,7 @@ function bootstrap() {
 
   const devParam = new URLSearchParams(window.location.search).get("dev");
   if (devParam === "1" || sessionStorage.getItem("masha_dev_mode") === "1") {
-    import("./dev_mode.js?v=5.1").then((m) => m.initDevUi({ open: true })).catch(() => {});
+    import("./dev_mode.js?v=5.2").then((m) => m.initDevUi({ open: true })).catch(() => {});
   }
 
   document.addEventListener("keydown", (e) => {
@@ -3530,7 +3706,7 @@ function bootstrap() {
       if (document.getElementById("devDirectorPanel")) return;
       e.preventDefault();
       window.__MASHA_DEV_UI_LOADING__ = true;
-      import("./dev_mode.js?v=5.1")
+      import("./dev_mode.js?v=5.2")
         .then((m) => m.initDevUi({ open: true }))
         .finally(() => {
           window.__MASHA_DEV_UI_LOADING__ = false;
