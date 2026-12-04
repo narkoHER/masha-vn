@@ -5,15 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#090a0f" />
-  <title>МАША — Визуальная новелла</title>
+  <title>Последний контакт — Графический роман</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/ui/app_icon_512.png?v=5.7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/ui/apple-touch-icon.png?v=5.7" />
+  <meta property="og:title" content="Последний контакт — Графический роман" />
+  <meta property="og:image" content="./assets/ui/app_icon_1024.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap"
     rel="stylesheet"
   />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=5.2" />
+  <link rel="stylesheet" href="./styles.css?v=5.7" />
 </head>
 <body>
   <div id="appRoot" class="app-shell">
@@ -23,18 +27,29 @@
         <img
           id="titleCoverImg"
           class="title-cover-img"
-          src="./assets/ui/title_cover.webp?v=5.2"
-          alt="Маша — вечерняя Москва"
+          src="./assets/ui/title_injustice_poster.webp?v=5.7"
+          alt="Последний контакт"
           width="720"
           height="1280"
           fetchpriority="high"
           decoding="async"
         />
+        <video
+          id="titleCoverVideo"
+          class="title-cover-video"
+          src="./assets/videos/loops/title_injustice_loop.mp4?v=5.7"
+          poster="./assets/ui/title_injustice_poster.webp?v=5.7"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
         <div class="title-vignette" aria-hidden="true"></div>
       </div>
 
       <div class="title-top-bar">
-        <span class="title-eyebrow-top">ОРИГИНАЛЬНАЯ ИСТОРИЯ • ЧАСТЬ 1</span>
         <div class="title-top-right">
           <span class="title-age-pill">18+</span>
           <button
@@ -59,10 +74,14 @@
       </div>
 
       <div class="title-content">
-        <h1 class="title-logo">МАША</h1>
-        <p class="title-tagline">
-          Двенадцать лет тишины, сломанные отцовские часы и ночные огни тридцать второго этажа.
-        </p>
+        <h1 class="title-logo" aria-label="Последний контакт">
+          <span class="title-kicker-row">
+            <span class="title-crimson-bar" aria-hidden="true"></span>
+            <span class="title-kicker">ПОСЛЕДНИЙ</span>
+          </span>
+          <span class="title-main">КОНТАКТ</span>
+        </h1>
+        <p class="title-tagline">Графический роман</p>
 
         <div class="title-actions">
           <button id="btnContinue" class="btn-noir btn-primary btn-continue" type="button" hidden>
@@ -96,6 +115,25 @@
         </div>
 
         <div class="hud-controls" role="toolbar" aria-label="Управление сценой">
+          <button
+            id="gameSoundBtn"
+            class="hud-icon-btn"
+            type="button"
+            aria-label="Выключить звук"
+            aria-pressed="true"
+            title="Звук"
+          >
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path d="M22 9l-6 6M16 9l6 6" />
+            </svg>
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+
           <button
             id="btnMcPhone"
             class="hud-icon-btn"
@@ -131,7 +169,7 @@
         <img
           id="stageBgBack"
           class="stage-bg stage-bg-back"
-          src="./assets/locations/orphanage/signboard_gates.webp?v=5.2"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=5.7"
           alt=""
           width="720"
           height="1280"
@@ -141,7 +179,7 @@
         <img
           id="stageBg"
           class="stage-bg stage-bg-front"
-          src="./assets/locations/orphanage/signboard_gates.webp?v=5.2"
+          src="./assets/locations/orphanage/signboard_gates.webp?v=5.7"
           alt="Иллюстрация сцены"
           width="720"
           height="1280"
@@ -157,7 +195,7 @@
           loop
           playsinline
           preload="auto"
-          poster="./assets/locations/orphanage/signboard_gates.webp?v=5.2"
+          poster="./assets/locations/orphanage/signboard_gates.webp?v=5.7"
           width="720"
           height="1280"
           hidden
@@ -672,10 +710,36 @@
         <div class="settings-group">
           <div class="setting-row">
             <div>
-              <strong>Атмосферный звук</strong>
-              <p>Процедурный дождь, город и тактильные отклики</p>
+              <strong>Звук и музыка</strong>
+              <p>Саундтрек, атмосфера Москвы и живые звуковые эффекты</p>
             </div>
-            <button id="btnMenuSoundToggle" class="btn-chip-toggle" type="button">Выключен</button>
+            <button id="btnMenuSoundToggle" class="btn-chip-toggle" type="button">Включён</button>
+          </div>
+
+          <div id="audioMixerGroup" class="audio-mixer-group" aria-label="Громкость каналов звука">
+            <label class="audio-slider-row" for="sliderMusicVol">
+              <span class="audio-slider-head">
+                <span>Музыка</span>
+                <span id="valMusicVol" class="audio-slider-val">80%</span>
+              </span>
+              <input id="sliderMusicVol" class="audio-range" type="range" min="0" max="100" step="1" value="80" />
+            </label>
+
+            <label class="audio-slider-row" for="sliderAmbienceVol">
+              <span class="audio-slider-head">
+                <span>Атмосфера</span>
+                <span id="valAmbienceVol" class="audio-slider-val">75%</span>
+              </span>
+              <input id="sliderAmbienceVol" class="audio-range" type="range" min="0" max="100" step="1" value="75" />
+            </label>
+
+            <label class="audio-slider-row" for="sliderSfxVol">
+              <span class="audio-slider-head">
+                <span>Эффекты</span>
+                <span id="valSfxVol" class="audio-slider-val">85%</span>
+              </span>
+              <input id="sliderSfxVol" class="audio-range" type="range" min="0" max="100" step="1" value="85" />
+            </label>
           </div>
 
           <div class="setting-row">
@@ -752,6 +816,6 @@
   <p class="sr-only">Системные отклики выбора</p>
   <div id="srAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <script type="module" src="./src/app.js?v=5.2"></script>
+  <script type="module" src="./src/app.js?v=5.7"></script>
 </body>
 </html>

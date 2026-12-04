@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=5.2";
-import { FxEngine } from "./fx.js?v=5.2";
+import { sound } from "./audio.js?v=5.7";
+import { FxEngine } from "./fx.js?v=5.7";
 import {
   ITEMS_CATALOG,
   CLUES_CATALOG,
@@ -9,8 +9,8 @@ import {
   countExploredSandboxGoals,
   getHotspotSequence,
   buildPostPhoneUnlockSequence
-} from "../scripts/sandbox/penthouse_free_roam.js?v=5.2";
-import { buildFullStoryScript } from "../scripts/story/index.js?v=5.2";
+} from "../scripts/sandbox/penthouse_free_roam.js?v=5.7";
+import { buildFullStoryScript } from "../scripts/story/index.js?v=5.7";
 
 // Условная подгрузка полифилла Popover API строго по современному стандарту
 let popoverReadyPromise = Promise.resolve();
@@ -53,7 +53,7 @@ function isStoryCgBg(bgPath) {
   return normalizeDevGameRel(bgPath).startsWith("story/");
 }
 
-const ASSET_BUILD_VERSION = "5.2";
+const ASSET_BUILD_VERSION = "5.7";
 
 function withDevVersion(rawPath) {
   if (!rawPath) return rawPath;
@@ -61,6 +61,27 @@ function withDevVersion(rawPath) {
   const ver = devAssetVersions.get(rel);
   const base = String(rawPath).split("?")[0];
   return ver ? `${base}?dv=${ver}` : `${base}?v=${ASSET_BUILD_VERSION}`;
+}
+
+const UNKNOWN_CONTACT_AVATAR_URI =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
+      '<defs><radialGradient id="g" cx="35%" cy="30%" r="75%">' +
+      '<stop offset="0%" stop-color="#252c40"/><stop offset="100%" stop-color="#111520"/>' +
+      "</radialGradient></defs>" +
+      '<rect width="128" height="128" fill="url(#g)"/>' +
+      '<circle cx="64" cy="48" r="22" fill="#303952" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>' +
+      '<path d="M22 122 C24 88 42 76 64 76 C86 76 104 88 106 122 Z" fill="#303952" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>' +
+      '<path d="M53 41 C53 33 58 28 65 28 C72 28 76.5 32.5 76.5 38.5 C76.5 44.5 71 47.5 67 51 C64.5 53 64 55.5 64 58.5" fill="none" stroke="#f5f2eb" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<circle cx="64" cy="69" r="4" fill="#f5f2eb"/>' +
+      "</svg>"
+  ).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
+function isCharacterMet(charId) {
+  if (charId === "masha") return Boolean(state?.flags?.masha_met);
+  if (charId === "lenka") return Boolean(state?.flags?.lenka_met);
+  return true;
 }
 
 function emitDevUpdate() {
@@ -256,6 +277,7 @@ function createInitialState(playerName = "Артём") {
       masha_chats_read: {},
       intro5_branch: null,
       morning_high_loyalty: false,
+      masha_met: false,
       lenka_met: false,
       ch4_fantasy_girl: null
     },
@@ -308,6 +330,12 @@ function loadSavedGame() {
 
 function hydrateState(saved) {
   const base = createInitialState(saved?.player?.name || "Артём");
+  const flags = { ...base.flags, ...(saved.flags || {}) };
+  if (saved?.flags?.masha_met === undefined) {
+    flags.masha_met =
+      saved?.mode === "sandbox" ||
+      (Boolean(saved?.blockId) && !/^Intro_[12](?:_|$)/.test(String(saved.blockId)));
+  }
   return {
     ...base,
     ...saved,
@@ -317,7 +345,7 @@ function hydrateState(saved) {
     tutorialsSeen: { ...base.tutorialsSeen, ...(saved.tutorialsSeen || {}) },
     roomProps: { ...base.roomProps, ...(saved.roomProps || {}) },
     sandbox: { ...base.sandbox, ...(saved.sandbox || {}) },
-    flags: { ...base.flags, ...(saved.flags || {}) },
+    flags,
     mcChats: saved.mcChats || base.mcChats,
     backlog: Array.isArray(saved.backlog) ? saved.backlog.slice(-45) : [],
     toastHistory: Array.isArray(saved.toastHistory) ? saved.toastHistory.slice(-35) : []
@@ -431,6 +459,7 @@ function initOptionalV2Assets() {}
 const dom = {
   appRoot: document.getElementById("appRoot"),
   titleScreen: document.getElementById("titleScreen"),
+  titleCoverVideo: document.getElementById("titleCoverVideo"),
   gameScreen: document.getElementById("gameScreen"),
 
   titleSoundBtn: document.getElementById("titleSoundBtn"),
@@ -991,7 +1020,70 @@ function syncMotionUi() {
   }
 
   fxEngine?.setPaused(paused);
+  syncTitleVideoPlayback();
   syncStageVideoPlayback();
+}
+
+/**
+ * Syncs title background loop video with active screen and motion settings.
+ */
+function syncTitleVideoPlayback() {
+  const vid = dom.titleCoverVideo;
+  if (!vid) return;
+
+  const shouldPlay =
+    Boolean(dom.titleScreen?.classList.contains("active")) &&
+    !isMotionDisabled() &&
+    !vid.closest(".title-media-wrap")?.classList.contains("video-fallback");
+
+  if (!shouldPlay) {
+    try {
+      vid.pause();
+    } catch {}
+    vid.classList.remove("is-ready");
+    return;
+  }
+
+  vid.muted = true;
+  vid.loop = true;
+  vid.playsInline = true;
+  if (vid.readyState >= 2) {
+    vid.classList.add("is-ready");
+  }
+  vid.play().catch(() => {});
+}
+
+/**
+ * Wires title background video reveal, error fallback, and strict WebView autoplay unlock.
+ */
+function setupTitleCoverVideo() {
+  const vid = dom.titleCoverVideo;
+  if (!vid) return;
+
+  const revealIfAllowed = () => {
+    if (dom.titleScreen?.classList.contains("active") && !isMotionDisabled()) {
+      vid.classList.add("is-ready");
+    }
+  };
+
+  vid.addEventListener("loadeddata", revealIfAllowed);
+  vid.addEventListener("playing", revealIfAllowed);
+  vid.addEventListener("error", () => {
+    vid.classList.remove("is-ready");
+    vid.closest(".title-media-wrap")?.classList.add("video-fallback");
+  });
+
+  // Strict mobile WebViews may block unmuted/initial autoplay before first gesture.
+  dom.titleScreen?.addEventListener(
+    "pointerdown",
+    () => {
+      if (dom.titleScreen?.classList.contains("active") && !isMotionDisabled() && vid.paused) {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      }
+    },
+    { passive: true }
+  );
 }
 
 function toggleMotionPaused() {
@@ -1064,28 +1156,41 @@ function preloadAndDecodeUrl(url, timeoutMs = 650) {
 }
 
 function waitForElementOpacityTransition(el, fallbackMs = 420) {
-  if (!el || typeof el.getAnimations !== "function") {
-    return new Promise((resolve) => setTimeout(resolve, fallbackMs));
+  if (!el) return Promise.resolve();
+  const cs = getComputedStyle(el);
+  const durStr = String(cs.transitionDuration || "0s").split(",")[0].trim();
+  const durMs = durStr.endsWith("ms") ? parseFloat(durStr) : (parseFloat(durStr) || 0) * 1000;
+  if (!durMs || durMs <= 0) {
+    return Promise.resolve();
   }
+  const maxWait = Math.max(80, Math.min(fallbackMs, Math.ceil(durMs) + 45));
   return new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      const opacityAnims = el
-        .getAnimations()
-        .filter((a) => a.transitionProperty === "opacity" || (!("transitionProperty" in a) && a.playState === "running"));
-      if (opacityAnims.length === 0) {
-        resolve();
-        return;
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      el.removeEventListener("transitionend", onEnd);
+      el.removeEventListener("transitioncancel", onEnd);
+      resolve();
+    };
+    const onEnd = (e) => {
+      if (e.target === el && e.propertyName === "opacity") {
+        done();
       }
-      let settled = false;
-      const done = () => {
+    };
+    el.addEventListener("transitionend", onEnd);
+    el.addEventListener("transitioncancel", onEnd);
+    const timer = setTimeout(done, maxWait);
+    if (typeof el.getAnimations === "function") {
+      requestAnimationFrame(() => {
         if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve();
-      };
-      const timer = setTimeout(done, fallbackMs);
-      Promise.allSettled(opacityAnims.map((a) => a.finished)).finally(done);
-    });
+        const opacityAnims = el.getAnimations().filter((a) => a.transitionProperty === "opacity");
+        if (opacityAnims.length > 0) {
+          Promise.allSettled(opacityAnims.map((a) => a.finished)).finally(done);
+        }
+      });
+    }
   });
 }
 
@@ -1573,8 +1678,9 @@ function applyPortraitAvatar(role, mood, speakerText = "") {
   spriteEl.hidden = false;
 
   if (role === "masha") {
-    lastAvatarPath = "./assets/characters/masha/masha_avatar.webp";
-    spriteEl.style.backgroundImage = `url("${withDevVersion(lastAvatarPath)}")`;
+    lastAvatarPath = isCharacterMet("masha") ? "./assets/characters/masha/masha_avatar.webp" : "";
+    const avatarSrc = lastAvatarPath ? withDevVersion(lastAvatarPath) : UNKNOWN_CONTACT_AVATAR_URI;
+    spriteEl.style.backgroundImage = `url("${avatarSrc}")`;
     spriteEl.style.backgroundSize = "cover";
     spriteEl.style.backgroundPosition = "center";
     return;
@@ -1597,8 +1703,9 @@ function applyPortraitAvatar(role, mood, speakerText = "") {
   }
 
   if (mood === "lenka" || role === "lenka") {
-    lastAvatarPath = "./assets/characters/lenka/lenka_avatar.webp";
-    spriteEl.style.backgroundImage = `url("${withDevVersion(lastAvatarPath)}")`;
+    lastAvatarPath = isCharacterMet("lenka") ? "./assets/characters/lenka/lenka_avatar.webp" : "";
+    const avatarSrc = lastAvatarPath ? withDevVersion(lastAvatarPath) : UNKNOWN_CONTACT_AVATAR_URI;
+    spriteEl.style.backgroundImage = `url("${avatarSrc}")`;
     spriteEl.style.backgroundSize = "cover";
     spriteEl.style.backgroundPosition = "center";
     return;
@@ -1924,6 +2031,13 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
       const prevVisBg = visBg;
       visBg = s.bg;
       visCam = s.cam || "none";
+      if (!state.flags) state.flags = {};
+      if (String(s.bg).includes("masha_reveal.webp")) {
+        state.flags.masha_met = true;
+      }
+      if (String(s.bg).includes("lenka_intercom.webp") || String(s.bg).includes("01_lenka_entrance.webp")) {
+        state.flags.lenka_met = true;
+      }
       if (!Object.prototype.hasOwnProperty.call(s, "video")) {
         visVideo = null;
       }
@@ -2558,9 +2672,13 @@ function getContactAvatarUrl(contactId) {
     );
   }
   if (contactId === "lenka") {
-    return withDevVersion("./assets/characters/lenka/lenka_avatar.webp");
+    return isCharacterMet("lenka")
+      ? withDevVersion("./assets/characters/lenka/lenka_avatar.webp")
+      : UNKNOWN_CONTACT_AVATAR_URI;
   }
-  return withDevVersion("./assets/characters/masha/masha_avatar.webp");
+  return isCharacterMet("masha")
+    ? withDevVersion("./assets/characters/masha/masha_avatar.webp")
+    : UNKNOWN_CONTACT_AVATAR_URI;
 }
 
 function renderMcPhoneContent() {
@@ -2607,9 +2725,11 @@ function renderMcPhoneContent() {
         </div>
         <p class="scale-card-desc">
           ${
-            state.masha.stars >= 1
-              ? "Первая искра доверия и домашней непринуждённости между вами уже зажглась."
-              : "Двенадцать лет разлуки только позади — Маша привыкает видеть в вас взрослого человека."
+            !isCharacterMet("masha")
+              ? "Двенадцать лет разлуки — вы ещё не видели, как Маша выглядит сейчас."
+              : state.masha.stars >= 1
+                ? "Первая искра доверия и домашней непринуждённости между вами уже зажглась."
+                : "Двенадцать лет разлуки только позади — Маша привыкает видеть в вас взрослого человека."
           }
         </p>
       </div>
@@ -2629,13 +2749,13 @@ function renderMcPhoneContent() {
 
       <div class="relation-card">
         <div class="relation-card-top">
-          <img class="relation-avatar" src="${getContactAvatarUrl("lenka")}" alt="Ленка" width="44" height="44" />
+          <img class="relation-avatar" src="${getContactAvatarUrl("lenka")}" alt="${isCharacterMet("lenka") ? "Ленка" : "Неизвестный персонаж"}" width="44" height="44" />
           <div class="relation-main">
             <div class="scale-card-head">
-              <span class="scale-card-title">Ленка</span>
-              <span class="scale-card-badge">${state.flags.lenka_met ? "Знакомы" : "Подруга Маши"}</span>
+              <span class="scale-card-title">${isCharacterMet("lenka") ? "Ленка" : "???"}</span>
+              <span class="scale-card-badge">${isCharacterMet("lenka") ? "Знакомы" : "Незнакомка"}</span>
             </div>
-            <p class="scale-card-desc">${state.flags.lenka_met ? "С порога проверяет вас на прочность и задаёт неудобные вопросы." : "Лучшая подруга Маши — хищный характер без тормозов."}</p>
+            <p class="scale-card-desc">${isCharacterMet("lenka") ? "С порога проверяет вас на прочность и задаёт неудобные вопросы." : "Вы ещё не встречали этого персонажа."}</p>
           </div>
         </div>
       </div>
@@ -3072,12 +3192,30 @@ function renderEndingSummary() {
 }
 
 // ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ (TITLE <-> GAME) ====================
+function formatTitleMeta(saved) {
+  const playerName = saved.player?.name || "Артём";
+  const rawLoc = String(saved.location || "Москва").trim();
+  const locParts = rawLoc
+    .split(/\s*[•·]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const letters = part.replace(/[^А-ЯЁA-Zа-яёa-z]/g, "");
+      if (letters.length > 1 && letters === letters.toUpperCase()) {
+        const lower = part.toLowerCase();
+        return lower.charAt(0).toUpperCase() + lower.slice(1);
+      }
+      return part;
+    });
+  return [playerName, ...locParts].join(", ");
+}
+
 function refreshTitleButtons() {
   const saved = loadSavedGame();
   const newGameLabel = dom.btnNewGame?.querySelector("span");
   if (saved) {
     dom.btnContinue.hidden = false;
-    dom.continueMeta.textContent = `${saved.player?.name || "Артём"} • ${saved.location || "Москва"}`;
+    dom.continueMeta.textContent = formatTitleMeta(saved);
     if (dom.btnNewGame) {
       dom.btnNewGame.classList.remove("btn-primary");
       dom.btnNewGame.classList.add("btn-secondary");
@@ -3108,7 +3246,9 @@ function showScreen(screenName) {
     applyIncomingCard(null);
     fxEngine?.setMode("none");
     refreshTitleButtons();
+    syncTitleVideoPlayback();
   } else {
+    syncTitleVideoPlayback();
     fxEngine?.resize();
     syncStageVideoPlayback();
   }
@@ -3123,6 +3263,7 @@ function startFreshGameWithName(playerName) {
   activeChoices = null;
   lastSpokenContext = "";
   currentDisplayedBgUrl = "";
+  currentDisplayedBgPath = "";
   currentRequestedBgPath = "";
   stopStageVideoDom();
   applyStageSprite(null);
@@ -3143,10 +3284,12 @@ function startChapterDirectJump(targetBlockId) {
   state.prologueCompleted = false;
   state.mode = "story";
 
+  if (!state.flags) state.flags = {};
   if (/^Intro_[123]/.test(String(targetBlockId))) {
-    if (!state.flags) state.flags = {};
     state.flags.cafeTopics = {};
   }
+  state.flags.masha_met = !/^Intro_[12](?:_|$)/.test(String(targetBlockId));
+  state.flags.lenka_met = /^Ch[234]_/.test(String(targetBlockId));
 
   // Базовые улики и предметы Главы 1, если игрок прыгнул сразу в Главу 2 или 3 с чистого листа
   if (!Array.isArray(state.items)) state.items = ["orphanage_referral", "father_watch"];
@@ -3163,8 +3306,6 @@ function startChapterDirectJump(targetBlockId) {
     state.clues.push("clue_lenka_penthouse_owner");
   }
   if (targetBlockId === "Ch4_1" || /^Ch4_/.test(String(targetBlockId))) {
-    if (!state.flags) state.flags = {};
-    state.flags.lenka_met = true;
     state.flags.katya_makeover_stage = 1;
     state.currentChapter = 4;
     for (const ch3Clue of ["clue_vadim_custody", "clue_father_watch_cache"]) {
@@ -3176,6 +3317,7 @@ function startChapterDirectJump(targetBlockId) {
   activeChoices = null;
   lastSpokenContext = "";
   currentDisplayedBgUrl = "";
+  currentDisplayedBgPath = "";
   currentRequestedBgPath = "";
   state.lastBg = null;
   state.lastSprite = null;
@@ -3203,6 +3345,7 @@ function resumeSavedGame() {
   ephemeralQueue = [];
   activeChoices = null;
   currentDisplayedBgUrl = "";
+  currentDisplayedBgPath = "";
   currentRequestedBgPath = "";
   stopStageVideoDom();
 
@@ -3528,9 +3671,10 @@ function installDevBridge() {
       if (blockId === "Intro_3_cafe_hub" || /^Intro_(?:1|2|3$|3_trap_|3_hug)/.test(String(blockId))) {
         state.flags.cafeTopics = {};
       }
+      state.flags.masha_met = !/^Intro_[12](?:_|$)/.test(String(blockId));
+      state.flags.lenka_met = /^Ch[234]_/.test(String(blockId));
       state.flags.katya_makeover_stage = /^(?:Ch3_[2345]|Ch4_)/.test(String(blockId)) ? 1 : 0;
       if (/^Ch4_/.test(String(blockId))) {
-        state.flags.lenka_met = true;
         state.currentChapter = 4;
       }
       jumpToStoryStep(blockId, stepIndex, { skipHistory: !wasStarted });
@@ -3666,11 +3810,13 @@ function bootstrap() {
   syncSoundUi();
 
   fxEngine = new FxEngine(dom.fxCanvas);
+  setupTitleCoverVideo();
   syncMotionUi();
   setupDialogs();
   bindEvents();
   installDevBridge();
   refreshTitleButtons();
+  syncTitleVideoPlayback();
   initOptionalV2Assets();
 
   // Восстановление позиции после горячей перезагрузки в режиме разработчика
@@ -3696,7 +3842,7 @@ function bootstrap() {
 
   const devParam = new URLSearchParams(window.location.search).get("dev");
   if (devParam === "1" || sessionStorage.getItem("masha_dev_mode") === "1") {
-    import("./dev_mode.js?v=5.2").then((m) => m.initDevUi({ open: true })).catch(() => {});
+    import("./dev_mode.js?v=5.7").then((m) => m.initDevUi({ open: true })).catch(() => {});
   }
 
   document.addEventListener("keydown", (e) => {
@@ -3706,7 +3852,7 @@ function bootstrap() {
       if (document.getElementById("devDirectorPanel")) return;
       e.preventDefault();
       window.__MASHA_DEV_UI_LOADING__ = true;
-      import("./dev_mode.js?v=5.2")
+      import("./dev_mode.js?v=5.7")
         .then((m) => m.initDevUi({ open: true }))
         .finally(() => {
           window.__MASHA_DEV_UI_LOADING__ = false;
