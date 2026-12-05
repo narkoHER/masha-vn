@@ -14,7 +14,12 @@ export const scene_ch3_1 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "none",
-        ambience: "morning",
+        music: "moscow_dusk",
+        musicFadeOut: 2.0,
+        musicFadeIn: 3.0,
+        ambience: "city",
+        ambienceFadeIn: 1.5,
+        ambienceFadeOut: 1.0,
         effect: (s) => {
           s.currentChapter = 3;
         },
@@ -32,6 +37,8 @@ export const scene_ch3_1 = {
       {
         bg: "./assets/locations/moscow_autumn/embankment_street.webp",
         sprite: null,
+        musicVolume: 0.32,
+        musicVolDelay: 1.2,
         fx: "phone_ring",
         role: "katya",
         speaker: "Катя (по телефону)",

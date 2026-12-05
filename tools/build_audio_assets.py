@@ -58,6 +58,10 @@ FX_JOBS = [
     ("door_car.mp3", "fx_door_car.mp3", None, None, 0.0),
     ("door_locked.mp3", "fx_door_locked.mp3", None, None, 0.0),
     ("latch.mp3", "fx_latch.mp3", None, None, 0.0),
+    ("elevator.mp3", "fx_elevator_open.mp3", None, 2.6, 0.25),
+    ("clothes_drop.mp3", "fx_clothes_drop.wav", None, None, 0.0),
+    ("small_door.mp3", "fx_small_door.mp3", None, None, 0.0),
+    ("leaf_crunch.mp3", "fx_branch_crunch.mp3", None, 1.4, 0.2),
     ("brakes.mp3", "fx_car_stop_slow.mp3", 1.2, 2.8, 0.4),
     ("phone_ring.mp3", "fx_iphone.mp3", None, 2.35, 0.15),
     ("phone_dial.mp3", "fx_phone_dialing.mp3", None, 2.8, 0.25),
@@ -213,8 +217,8 @@ def main():
         total_bytes += sz
         print(f"[{cat:8s}] {name:24s} {status:7s} {dur:6.2f}s  {sz / 1024:7.1f} KB")
 
-    print(f"\nTotal files: {len(results)} (expected 49), total size: {total_bytes / (1024 * 1024):.2f} MB")
-    if len(results) != 49:
+    print(f"\nTotal files: {len(results)} (expected 53), total size: {total_bytes / (1024 * 1024):.2f} MB")
+    if len(results) != 53:
         sys.exit(1)
 
 

@@ -14,8 +14,11 @@ export const scene_intro_1 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
+        music: "rain_departure",
+        musicFadeIn: 3.0,
         ambience: "rain",
-        fx: "tap",
+        ambienceFadeIn: 1.5,
+        ambienceVolume: 1.0,
         role: "komendant",
         speaker: "Комендант",
         text: "Расписывайся в ведомости, Соколов. Направление во временное общежитие в Текстильщиках действительно с понедельника, раньше коек нет. Документы не посей, восстанавливать никто не побежит."
@@ -76,6 +79,7 @@ export const scene_intro_1 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
+        ambienceVolume: 0.78,
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya",
@@ -117,7 +121,6 @@ export const scene_intro_1 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
-        fx: "cloth",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -152,7 +155,7 @@ export const scene_intro_1 = {
       },
       {
         // *#Катя бьёт его по плечу*
-        fx: "tap",
+        fx: "hit_soft",
         shake: true,
         role: "mc",
         speaker: "{mc}",
@@ -191,7 +194,6 @@ export const scene_intro_1 = {
                 ["Вектор характера: Альфа", "Связь с Катей укреплена"],
                 { triggerOnboarding: true }
               );
-              api.fx("cloth");
             },
             goto: "Intro_1_katya_alpha"
           },
@@ -205,7 +207,6 @@ export const scene_intro_1 = {
                 ["Вектор характера: Ваниль", "Связь с Катей укреплена"],
                 { triggerOnboarding: true }
               );
-              api.fx("cloth");
             },
             goto: "Intro_1_katya_vanilla"
           }
@@ -220,7 +221,6 @@ export const scene_intro_1 = {
         bg: "./assets/story/intro_1/katya_hug_alpha.webp",
         sprite: null,
         cam: "zoom-slow",
-        fx: "cloth",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -242,7 +242,6 @@ export const scene_intro_1 = {
         bg: "./assets/story/intro_1/katya_cross_hands.webp",
         sprite: null,
         cam: "zoom-slow",
-        fx: "cloth",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -304,7 +303,8 @@ export const scene_intro_1 = {
       },
       {
         // *#Крупный план экрана: длинные гудки, на четвёртом трубку берут*
-        fx: "phone_ring",
+        musicVolume: 0.28,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша (по телефону)",
         text: "Алло. Слушаю вас."
@@ -331,6 +331,8 @@ export const scene_intro_1 = {
         bg: "./assets/story/intro_1/mc_emotional_closeup.webp",
         sprite: null,
         cam: "zoom-slow",
+        music: null,
+        musicFadeOut: 1.5,
         fx: "heartbeat",
         role: "masha",
         speaker: "Маша (по телефону)",
@@ -348,7 +350,6 @@ export const scene_intro_1 = {
         text: "У меня нет никаких доказательств, что ты не аферист. Назови за пять секунд одну вещь из нашей детской, о которой не знала даже моя мать. Время пошло."
       },
       {
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -361,6 +362,9 @@ export const scene_intro_1 = {
         text: "Жёлтая жестяная банка из-под монпансье за батареей! Мы прятали туда фантики и твой молочный зуб, чтобы мышка принесла нам денег на собаку!"
       },
       {
+        music: "rain_departure",
+        musicFadeIn: 3.0,
+        musicVolume: 0.85,
         role: "masha",
         speaker: "Маша (по телефону)",
         text: "Банка из-под монпансье… Господи, этого правда никто не мог знать. Ты сейчас где находишься?"
@@ -392,7 +396,7 @@ export const scene_intro_1 = {
         videoMode: "once",
         sprite: null,
         cam: "none",
-        fx: "door",
+        fx: "phone_end",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",

@@ -12,6 +12,10 @@ export const scene_ch3_4 = {
         bg: "./assets/story/ch3/05_katya_archive_folder.webp",
         sprite: null,
         cam: "zoom-slow",
+        music: "noir_conspiracy",
+        musicFadeIn: 3.0,
+        ambience: "park",
+        ambienceVolume: 0.6,
         role: "katya",
         speaker: "Катя",
         portraitMood: "katya_glow",
@@ -28,7 +32,7 @@ export const scene_ch3_4 = {
         bg: "./assets/story/ch3/06_macro_father_dossier.webp",
         sprite: null,
         cam: "zoom-slow",
-        fx: "cloth",
+        fx: "page",
         effect: (s, api) => {
           api.addClue("clue_father_watch_cache");
           api.addClue("clue_vadim_custody");

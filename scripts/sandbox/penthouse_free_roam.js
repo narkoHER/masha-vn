@@ -466,7 +466,7 @@ export function getHotspotSequence(spotId, state) {
           speaker: "{mc}",
           portraitMood: "calm",
           prop: "./assets/items/calla_bouquet.webp",
-          fx: "cloth",
+          fx: "page",
           effect: (s, api) => {
             api.markPropTaken("kitchen_calla_clue");
             api.addClue("clue_calla_note");
@@ -511,14 +511,12 @@ export function getHotspotSequence(spotId, state) {
                 s.flags.touched_lace = true;
                 api.markPropTaken("bathroom_lace_dilemma");
                 api.changeStats({ risk: 1 }, ["Риск +1"]);
-                api.fx("cloth");
               },
               next: [
                 {
                   role: "mct",
                   speaker: "{mc}",
                   portraitMood: "shy",
-                  fx: "heartbeat",
                   text: "Ткань тёплая, невесомая под пальцами — и тот самый аромат, что сбил меня с толку на улице. Одёргиваю руку. Приехали, Соколов: первый вечер у сестры, а тормоза уже на нуле."
                 }
               ]
@@ -595,7 +593,6 @@ export function buildPostPhoneUnlockSequence() {
       role: "mct",
       speaker: "{mc}",
       portraitMood: "calm",
-      fx: "tap",
       text: "Кладу телефон обратно точно под тем же углом. В голове каша: закрытые ночные ужины с каким-то Градовым под присмотром Артура, подруга Ленка, нацелившаяся заскочить «на кофе»… И слова Вероники, что Маша сама тайком искала моего отца."
     }
   ];

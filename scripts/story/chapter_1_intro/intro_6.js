@@ -13,7 +13,10 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
+        music: "morning_penthouse",
+        musicFadeIn: 3.0,
         ambience: "morning",
+        ambienceFadeIn: 1.5,
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -29,6 +32,12 @@ export const scene_intro_6 = {
         cam: "zoom-slow",
         fxShader: "shower_steam",
         ambience: "shower",
+        ambienceFadeIn: 1.0,
+        ambienceFadeOut: 0.8,
+        music: "masha_velvet_night",
+        musicFadeOut: 2.0,
+        musicFadeIn: 2.5,
+        musicVolume: 0.72,
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -55,7 +64,6 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -69,7 +77,6 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -105,6 +112,10 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "shower_steam",
+        ambience: "morning",
+        ambienceFadeOut: 0.6,
+        music: null,
+        musicFadeOut: 0.8,
         fx: "glass_clink",
         shake: true,
         role: "mct",
@@ -130,7 +141,11 @@ export const scene_intro_6 = {
         video: null,
         sprite: null,
         fxShader: "morning_sun",
-        fx: "door",
+        ambience: "morning",
+        ambienceFadeOut: 0.8,
+        musicVolume: 0.35,
+        musicVolDelay: 1.0,
+        fx: "latch",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -167,6 +182,10 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
+        music: "morning_penthouse",
+        musicFadeIn: 2.5,
+        musicFadeOut: 1.5,
+        musicVolume: 0.9,
         ambience: "morning",
         effect: (s, api) => {
           s.flags.morning_high_loyalty = true;
@@ -195,7 +214,6 @@ export const scene_intro_6 = {
         bg: "./assets/locations/penthouse/bedroom/morning_sun.webp",
         video: null,
         sprite: "./assets/sprites/masha/towel_flirt.webp",
-        fx: "cloth",
         role: "masha",
         speaker: "Маша",
         text: "Ну, говори честно: в чём убедительнее смотрится, в строгом светлом жакете или в платье помягче?"
@@ -224,6 +242,8 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
+        music: null,
+        musicFadeOut: 1.5,
         ambience: "morning",
         effect: (s) => {
           s.flags.morning_high_loyalty = false;
@@ -239,7 +259,6 @@ export const scene_intro_6 = {
         text: "Понял, Маш, виноват… Честно, случайно вышло, больше не повторится."
       },
       {
-        fx: "door",
         role: "masha",
         speaker: "Маша",
         text: "Очень надеюсь. Всё, иди на кухню ставить кофе и не крутись в коридоре, пока я нормально не соберусь!"
@@ -258,7 +277,10 @@ export const scene_intro_6 = {
         cam: "zoom-slow",
         fxShader: "morning_sun",
         ambience: "morning",
-        fx: "phone_buzz",
+        music: "noir_conspiracy",
+        musicFadeOut: 1.5,
+        musicFadeIn: 2.5,
+        fx: "notify",
         incomingCard: {
           sender: "Катя (Интернат)",
           meta: "Только что • 2 фото из архива канцелярии",
@@ -283,7 +305,6 @@ export const scene_intro_6 = {
       },
       {
         incomingCard: null,
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -297,6 +318,8 @@ export const scene_intro_6 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "none",
+        music: null,
+        musicFadeOut: 1.2,
         fx: "intercom",
         effect: (s) => {
           if (!s.flags) s.flags = {};
@@ -330,7 +353,10 @@ export const scene_intro_6 = {
       {
         bg: "./assets/locations/penthouse/foyer_morning.webp",
         sprite: null,
-        fx: "door",
+        fx: [
+          { name: "door_open", volume: 0.65 },
+          { name: "heels", delay: 0.45, volume: 0.8 }
+        ],
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",

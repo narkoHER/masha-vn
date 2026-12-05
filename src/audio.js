@@ -1,7 +1,7 @@
 // 3-канальный WebAudio-движок в архитектуре Amnesia 2.0 Remaster:
 // music (2 деки кроссфейда + дакинг + lowpass), ambience (2 деки + фильтры), fx (буферные сэмплы + UI-тоны).
 
-const AUDIO_ASSET_VER = "5.4";
+const AUDIO_ASSET_VER = "5.9";
 
 export const MUSIC_MANIFEST = {
   title_main: { file: "title_main.mp3", baseVol: 0.48 },
@@ -42,6 +42,10 @@ export const FX_MANIFEST = {
   door_car: { file: "door_car.mp3", baseVol: 0.8 },
   door_locked: { file: "door_locked.mp3", baseVol: 0.85 },
   latch: { file: "latch.mp3", baseVol: 0.8 },
+  elevator: { file: "elevator.mp3", baseVol: 0.75 },
+  clothes_drop: { file: "clothes_drop.mp3", baseVol: 0.72 },
+  small_door: { file: "small_door.mp3", baseVol: 0.76 },
+  leaf_crunch: { file: "leaf_crunch.mp3", baseVol: 0.78 },
   brakes: { file: "brakes.mp3", baseVol: 0.72 },
   phone_ring: { file: "phone_ring.mp3", baseVol: 0.65 },
   phone_dial: { file: "phone_dial.mp3", baseVol: 0.65 },
@@ -133,6 +137,7 @@ class SoundEngine {
 
     this.fxBuffers = new Map();
     this.fxLoading = new Map();
+    this.activeFxNodes = new Set();
     this.fxPreloaded = false;
     this.musicPrefetchEls = new Map();
   }
@@ -149,10 +154,26 @@ class SoundEngine {
         }
       }
     }
-    if (this.ctx && this.ctx.state === "suspended") {
+    if (this.ctx && this.ctx.state !== "running") {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  _kickIosAudioContext() {
+    if (!this.ctx) return;
+    try {
+      const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate || 22050);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.ctx.destination);
+      src.start(0);
+      src.onended = () => {
+        try {
+          src.disconnect();
+        } catch {}
+      };
+    } catch {}
   }
 
   _buildAudioGraph() {
@@ -188,11 +209,20 @@ class SoundEngine {
   unlock() {
     this.unlocked = true;
     this.init();
+    this._kickIosAudioContext();
     if (this.muted) return;
+
+    if (this.ctx && this.masterBus) {
+      const now = this.ctx.currentTime;
+      try {
+        this.masterBus.gain.cancelScheduledValues(now);
+        this.masterBus.gain.setValueAtTime(1.0, now);
+      } catch {}
+    }
 
     if (this.currentMusic) {
       const active = this.musicDecks[this.activeMusicDeckIdx];
-      if (!active || active.id !== this.currentMusic || active.el.paused) {
+      if (!active || active.id !== this.currentMusic || (active.el.paused && !active.starting)) {
         this._startMusicDeck(this.currentMusic, {
           fadeIn: 1.5,
           fadeOut: 0,
@@ -205,7 +235,7 @@ class SoundEngine {
 
     if (this.currentAmbience) {
       const activeAmb = this.ambienceDecks[this.activeAmbDeckIdx];
-      if (!activeAmb || activeAmb.id !== this.currentAmbience || activeAmb.el.paused) {
+      if (!activeAmb || activeAmb.id !== this.currentAmbience || (activeAmb.el.paused && !activeAmb.starting)) {
         this._startAmbienceDeck(this.currentAmbience, {
           fadeIn: 0.8,
           fadeOut: 0,
@@ -222,12 +252,14 @@ class SoundEngine {
         "door_car",
         "door_locked",
         "latch",
+        "elevator",
+        "clothes_drop",
+        "small_door",
+        "leaf_crunch",
         "phone_buzz",
         "phone_ring",
-        "phone_dial",
         "phone_end",
         "notify",
-        "cloth",
         "heartbeat",
         "glass_clink",
         "cup",
@@ -257,7 +289,7 @@ class SoundEngine {
       param.cancelScheduledValues(now);
       param.setValueAtTime(Math.max(minVal, Number.isFinite(param.value) ? param.value : minVal), now);
     }
-    if (!durationSec || durationSec <= 0.015) {
+    if (this.ctx.state !== "running" || !durationSec || durationSec <= 0.015) {
       param.setValueAtTime(safeTarget, now);
     } else {
       param.linearRampToValueAtTime(safeTarget, now + durationSec);
@@ -298,6 +330,9 @@ class SoundEngine {
     el.loop = true;
     el.preload = "auto";
     el.playsInline = true;
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
+    el.muted = this.muted;
     el.volume = 1.0;
 
     const deck = {
@@ -313,6 +348,7 @@ class SoundEngine {
       lowpassHz: null,
       fadeTimer: null,
       rafId: null,
+      starting: false,
       token: 0
     };
 
@@ -348,6 +384,7 @@ class SoundEngine {
       deck.fadeTimer = null;
     }
     const myToken = ++deck.token;
+    deck.starting = false;
     const dur = Math.max(0, Number(fadeOutSec) || 0);
 
     if (dur <= 0.01) {
@@ -381,26 +418,77 @@ class SoundEngine {
     }
   }
 
-  setMuted(nextMuted) {
+  setMuted(nextMuted, { fromGesture = false } = {}) {
     this.muted = !!nextMuted;
-    if (this.ctx && this.masterBus) {
-      this._rampParam(this.masterBus.gain, this.muted ? 0.0001 : 1.0, 0.08);
-    }
+
     if (this.muted) {
-      this.musicDecks.forEach((d) => {
-        if (d) this._fadeOutAndStopDeck(d, 0.15);
-      });
-      this.ambienceDecks.forEach((d) => {
-        if (d) this._fadeOutAndStopDeck(d, 0.15);
-      });
+      this.musicReqSeq += 1;
+      this.ambReqSeq += 1;
+
+      if (this.ctx && this.masterBus) {
+        const now = this.ctx.currentTime;
+        try {
+          this.masterBus.gain.cancelScheduledValues(now);
+          this.masterBus.gain.setValueAtTime(0.0001, now);
+        } catch {}
+      }
+
+      for (const node of this.activeFxNodes) {
+        try {
+          node.stop(0);
+        } catch {}
+        try {
+          node.disconnect();
+        } catch {}
+      }
+      this.activeFxNodes.clear();
+
+      const stopImmediate = (d) => {
+        if (!d) return;
+        if (d.fadeTimer) {
+          clearTimeout(d.fadeTimer);
+          d.fadeTimer = null;
+        }
+        if (d.rafId) {
+          cancelAnimationFrame(d.rafId);
+          d.rafId = null;
+        }
+        d.token += 1;
+        d.starting = false;
+        d.el.muted = true;
+        try {
+          d.el.pause();
+        } catch {}
+      };
+      this.musicDecks.forEach(stopImmediate);
+      this.ambienceDecks.forEach(stopImmediate);
     } else {
-      this.unlock();
+      for (const d of this.musicDecks) {
+        if (d) d.el.muted = false;
+      }
+      for (const d of this.ambienceDecks) {
+        if (d) d.el.muted = false;
+      }
+      if (fromGesture || this.unlocked) {
+        this.unlock();
+      }
+      if (this.ctx && this.masterBus) {
+        if (this.ctx.state !== "running") {
+          try {
+            this.masterBus.gain.cancelScheduledValues(this.ctx.currentTime);
+            this.masterBus.gain.setValueAtTime(1.0, this.ctx.currentTime);
+          } catch {}
+        } else {
+          this._rampParam(this.masterBus.gain, 1.0, 0.08);
+        }
+      }
     }
+
     return this.muted;
   }
 
   toggleMute() {
-    return this.setMuted(!this.muted);
+    return this.setMuted(!this.muted, { fromGesture: true });
   }
 
   setChannelVolume(channel, value) {
@@ -470,7 +558,7 @@ class SoundEngine {
     }
 
     // Exact Ren'Py `if_changed`: не перезапускаем трек с начала, только плавно меняем громкость/фильтр
-    if (isSameTrack && activeDeck && activeDeck.id === trackId && !activeDeck.el.paused) {
+    if (isSameTrack && activeDeck && activeDeck.id === trackId && (!activeDeck.el.paused || activeDeck.starting)) {
       this.setMusicDuck(volume, volDelay);
       this.setMusicFilter(filter, 0.8);
       return;
@@ -497,7 +585,7 @@ class SoundEngine {
       targetDeck = curDeck;
     } else {
       const otherDeck = this.musicDecks[nextIdx];
-      if (otherDeck && otherDeck.id === trackId && !otherDeck.el.paused) {
+      if (otherDeck && otherDeck.id === trackId && (!otherDeck.el.paused || otherDeck.starting)) {
         if (curDeck && curDeck !== otherDeck) this._fadeOutAndStopDeck(curDeck, fadeOut);
         targetDeck = otherDeck;
         this.activeMusicDeckIdx = nextIdx;
@@ -515,6 +603,8 @@ class SoundEngine {
     targetDeck.token += 1;
     targetDeck.id = trackId;
     targetDeck.baseVol = spec.baseVol;
+    targetDeck.el.muted = this.muted;
+    targetDeck.starting = true;
 
     if (targetDeck.el.getAttribute("data-track") !== trackId) {
       targetDeck.el.src = url;
@@ -524,10 +614,23 @@ class SoundEngine {
       } catch {}
     }
 
-    this.setMusicDuck(volume, targetDeck === curDeck ? volDelay : 0.05);
+    this.setMusicDuck(
+      volume,
+      targetDeck === curDeck ? volDelay : Math.min(Math.max(fadeOut || 0.25, 0.25), 1.2)
+    );
     this.setMusicFilter(filter, targetDeck === curDeck ? 0.8 : 0.02);
 
     const targetGain = spec.baseVol;
+    const applyTargetGain = () => {
+      if (seq !== this.musicReqSeq || this.muted) {
+        try {
+          targetDeck.el.pause();
+        } catch {}
+        return;
+      }
+      this._rampParam(targetDeck.gain.gain, targetGain, fadeIn);
+    };
+
     if (targetDeck.gain && !targetDeck.usingFallback) {
       if (targetDeck.el.paused) {
         this._rampParam(targetDeck.gain.gain, 0.0001, 0);
@@ -535,20 +638,40 @@ class SoundEngine {
       targetDeck.el
         .play()
         .then(() => {
-          if (seq !== this.musicReqSeq || this.muted) return;
-          this._rampParam(targetDeck.gain.gain, targetGain, fadeIn);
+          targetDeck.starting = false;
+          if (seq !== this.musicReqSeq || this.muted) {
+            try {
+              targetDeck.el.pause();
+            } catch {}
+            return;
+          }
+          if (this.ctx && this.ctx.state !== "running") {
+            this.ctx.resume().then(applyTargetGain).catch(applyTargetGain);
+          } else {
+            applyTargetGain();
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          targetDeck.starting = false;
+        });
     } else {
       const mult = this.channelVolumes.music * volume * (this.choiceDuckActive ? 0.65 : 1.0);
       if (targetDeck.el.paused) targetDeck.el.volume = 0;
       targetDeck.el
         .play()
         .then(() => {
-          if (seq !== this.musicReqSeq || this.muted) return;
+          targetDeck.starting = false;
+          if (seq !== this.musicReqSeq || this.muted) {
+            try {
+              targetDeck.el.pause();
+            } catch {}
+            return;
+          }
           this._rampFallbackVolume(targetDeck, targetGain * mult, fadeIn);
         })
-        .catch(() => {});
+        .catch(() => {
+          targetDeck.starting = false;
+        });
     }
   }
 
@@ -634,7 +757,7 @@ class SoundEngine {
       return;
     }
 
-    if (isSamePreset && activeDeck && activeDeck.id === presetId && !activeDeck.el.paused) {
+    if (isSamePreset && activeDeck && activeDeck.id === presetId && (!activeDeck.el.paused || activeDeck.starting)) {
       const spec = AMBIENCE_PRESETS[presetId];
       activeDeck.volScalar = volume;
       if (activeDeck.gain && !activeDeck.usingFallback) {
@@ -677,6 +800,8 @@ class SoundEngine {
     deck.id = presetId;
     deck.baseVol = spec.baseVol;
     deck.volScalar = volume;
+    deck.el.muted = this.muted;
+    deck.starting = true;
 
     const fileKey = spec.file;
     if (deck.el.getAttribute("data-file") !== fileKey) {
@@ -693,6 +818,16 @@ class SoundEngine {
     }
 
     const targetGain = spec.baseVol * volume;
+    const applyAmbGain = () => {
+      if (seq !== this.ambReqSeq || this.muted) {
+        try {
+          deck.el.pause();
+        } catch {}
+        return;
+      }
+      this._rampParam(deck.gain.gain, targetGain, fadeIn);
+    };
+
     if (deck.gain && !deck.usingFallback) {
       if (deck.el.paused) {
         this._rampParam(deck.gain.gain, 0.0001, 0);
@@ -700,19 +835,39 @@ class SoundEngine {
       deck.el
         .play()
         .then(() => {
-          if (seq !== this.ambReqSeq || this.muted) return;
-          this._rampParam(deck.gain.gain, targetGain, fadeIn);
+          deck.starting = false;
+          if (seq !== this.ambReqSeq || this.muted) {
+            try {
+              deck.el.pause();
+            } catch {}
+            return;
+          }
+          if (this.ctx && this.ctx.state !== "running") {
+            this.ctx.resume().then(applyAmbGain).catch(applyAmbGain);
+          } else {
+            applyAmbGain();
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          deck.starting = false;
+        });
     } else {
       if (deck.el.paused) deck.el.volume = 0;
       deck.el
         .play()
         .then(() => {
-          if (seq !== this.ambReqSeq || this.muted) return;
+          deck.starting = false;
+          if (seq !== this.ambReqSeq || this.muted) {
+            try {
+              deck.el.pause();
+            } catch {}
+            return;
+          }
           this._rampFallbackVolume(deck, targetGain * this.channelVolumes.ambience, fadeIn);
         })
-        .catch(() => {});
+        .catch(() => {
+          deck.starting = false;
+        });
     }
   }
 
@@ -811,7 +966,10 @@ class SoundEngine {
   }
 
   _playDecodedFx(name, buffer, { delay = 0, volume = 1.0, filter = "none" }) {
-    if (!this.ctx || !this.fxBus || !buffer) return;
+    if (!this.ctx || !this.fxBus || !buffer || this.muted) return;
+    if (this.ctx.state !== "running") {
+      this.ctx.resume().catch(() => {});
+    }
     const startAt = this.ctx.currentTime + delay;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
@@ -830,11 +988,20 @@ class SoundEngine {
       src.connect(gain);
     }
     gain.connect(this.fxBus);
+
+    this.activeFxNodes.add(src);
+    src.onended = () => {
+      this.activeFxNodes.delete(src);
+      try {
+        src.disconnect();
+        gain.disconnect();
+      } catch {}
+    };
     src.start(startAt);
   }
 
   _playProceduralTone(name, { delay = 0, volume = 1.0 } = {}) {
-    if (!this.ctx || !this.fxBus) return;
+    if (!this.ctx || !this.fxBus || this.muted) return;
     const v = clamp01(volume, 1.0);
 
     switch (name) {
@@ -948,6 +1115,7 @@ class SoundEngine {
       }
       this.musicDecks.forEach((d) => {
         if (d && !d.el.paused) {
+          d.starting = false;
           try {
             d.el.pause();
           } catch {}
@@ -955,6 +1123,7 @@ class SoundEngine {
       });
       this.ambienceDecks.forEach((d) => {
         if (d && !d.el.paused) {
+          d.starting = false;
           try {
             d.el.pause();
           } catch {}
@@ -965,15 +1134,18 @@ class SoundEngine {
       }
     } else if (this.wasPlayingBeforeHide && !this.muted && this.unlocked) {
       this.init();
+      this._kickIosAudioContext();
       if (this.ctx && this.masterBus) {
         this._rampParam(this.masterBus.gain, 1.0, 0.4);
       }
       const mDeck = this.musicDecks[this.activeMusicDeckIdx];
       if (this.currentMusic && mDeck && mDeck.id === this.currentMusic) {
+        mDeck.el.muted = false;
         mDeck.el.play().catch(() => {});
       }
       const aDeck = this.ambienceDecks[this.activeAmbDeckIdx];
       if (this.currentAmbience && aDeck && aDeck.id === this.currentAmbience) {
+        aDeck.el.muted = false;
         aDeck.el.play().catch(() => {});
       }
     }

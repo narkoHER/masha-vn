@@ -14,8 +14,10 @@ export const scene_ch2_1 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
+        music: "morning_penthouse",
+        musicFadeIn: 2.5,
         ambience: "morning",
-        fx: "door",
+        ambienceFadeIn: 1.0,
         effect: (s) => {
           s.currentChapter = 2;
           s.flags.lenka_met = true;
@@ -129,6 +131,8 @@ export const scene_ch2_1 = {
     Ch2_1_call: [
       {
         bg: "./assets/locations/penthouse/kitchen/morning_sun.webp",
+        musicVolume: 0.45,
+        musicVolDelay: 1.2,
         fx: "phone_buzz",
         sprites: {
           left: "./assets/sprites/lenka/smirk.webp",
@@ -189,6 +193,8 @@ export const scene_ch2_1 = {
       },
       {
         bg: "./assets/locations/penthouse/foyer_morning.webp",
+        music: null,
+        musicFadeOut: 2.0,
         fx: "door",
         sprite: null,
         role: "mct",

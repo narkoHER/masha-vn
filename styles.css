@@ -526,13 +526,21 @@ input:focus-visible,
   width: 2.38rem;
   height: 2.38rem;
   border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   color: rgba(245, 242, 235, 0.92);
   background: rgba(14, 16, 22, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.hud-icon-btn[aria-pressed="false"] {
+  color: rgba(245, 242, 235, 0.62);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .hud-icon-btn:hover,

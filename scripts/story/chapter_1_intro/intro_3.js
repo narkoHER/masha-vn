@@ -15,7 +15,11 @@ export const scene_intro_3 = {
         sprite: null,
         cam: "pan-up-reveal",
         fxShader: "rain_exterior",
-        ambience: "cafe",
+        ambience: "rain",
+        ambienceFadeIn: 1.0,
+        ambienceFadeOut: 0.8,
+        music: "masha_cafe_warm",
+        musicFadeIn: 3.5,
         fx: "heartbeat",
         effect: (s) => {
           if (!s.flags) s.flags = {};
@@ -63,6 +67,8 @@ export const scene_intro_3 = {
         text: "Не спеши радоваться, молодой человек. Сходство сходством, а Москва быстро отучает верить на слово. Последний контрольный вопрос, и тогда решим, пить нам кофе или звать полицию."
       },
       {
+        musicVolume: 0.25,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша",
         text: "Напомни-ка мне, в какой пансионат под Сочи нас с тобой возил твой папа в то последнее лето перед школой? В «Волну» или в «Лазурный»?"
@@ -100,6 +106,8 @@ export const scene_intro_3 = {
       {
         bg: "./assets/locations/malaya_bronnaya/street_rain.webp",
         sprite: "./assets/sprites/masha/coat_warm.webp",
+        musicVolume: 0.85,
+        musicVolDelay: 1.5,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -131,6 +139,8 @@ export const scene_intro_3 = {
       },
       {
         sprite: "./assets/sprites/masha/coat_warm.webp",
+        musicVolume: 0.85,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша",
         text: "Часы дяди Вити… И та самая отметина у брови. Фух, напугал до чёртиков, я уж решила, совсем чужой человек пришёл."
@@ -148,13 +158,13 @@ export const scene_intro_3 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "rain_exterior",
-        fx: "cloth",
+        musicVolume: 1.0,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша",
         text: "Живой… Мелкий, какой же ты высоченный вымахал! Я же тебе теперь макушкой едва до подбородка достаю!"
       },
       {
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "shy",
@@ -173,6 +183,9 @@ export const scene_intro_3 = {
         sprite: "./assets/sprites/masha/cafe_warm.webp",
         cam: "zoom-slow",
         fxShader: "none",
+        ambience: "cafe",
+        ambienceFadeIn: 1.2,
+        ambienceFadeOut: 1.2,
         effect: (s) => {
           if (!s.flags) s.flags = {};
           s.flags.masha_met = true;
@@ -185,6 +198,7 @@ export const scene_intro_3 = {
       {
         bg: "./assets/locations/malaya_bronnaya/cafe_booth_no_masha_cup.webp",
         sprite: "./assets/sprites/masha/cafe_sip_coffee.webp",
+        fx: "cup",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -206,6 +220,8 @@ export const scene_intro_3 = {
         bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_warm.webp",
         fxShader: "none",
+        musicVolume: 1.0,
+        musicVolDelay: 1.5,
         dynamicChoices: (state) => {
           const asked = state.flags?.cafeTopics || {};
           const allTopics = [
@@ -268,6 +284,8 @@ export const scene_intro_3 = {
       {
         bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_thoughtful.webp",
+        musicVolume: 0.65,
+        musicVolDelay: 1.5,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -315,7 +333,8 @@ export const scene_intro_3 = {
         // *#ГГ снимает с руки потёртые часы отца и кладёт на столик между чашками*
         bg: "./assets/story/intro_3/father_watch_table.webp",
         sprite: null,
-        fx: "tap",
+        musicVolume: 0.4,
+        musicVolDelay: 1.5,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "calm",
@@ -349,6 +368,8 @@ export const scene_intro_3 = {
         // *#В сумочке вибрирует второй телефон; Маша касается чокера*
         bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_nervous.webp",
+        musicVolume: 0.3,
+        musicVolDelay: 1.2,
         fx: "phone_buzz",
         role: "masha",
         speaker: "Маша",
@@ -388,7 +409,8 @@ export const scene_intro_3 = {
         // *#Маша накрывает ладонью запястье ГГ, не давая встать*
         bg: "./assets/locations/malaya_bronnaya/cafe_booth.webp",
         sprite: "./assets/sprites/masha/cafe_tease.webp",
-        fx: "cloth",
+        musicVolume: 1.0,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша",
         text: "Стоять на месте, Соколов. Какое ещё метро в десятом часу под проливным дождём? Куда ты сейчас поедешь, говори прямо в глаза."

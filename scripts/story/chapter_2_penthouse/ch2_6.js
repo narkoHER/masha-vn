@@ -35,6 +35,8 @@ export const scene_ch2_6 = {
       },
       {
         fx: "door",
+        musicVolume: 1.0,
+        musicVolDelay: 2.0,
         bg: "./assets/story/ch2/14_masha_bitter_fallout.webp",
         sprite: null,
         cam: "zoom-slow",
@@ -81,6 +83,8 @@ export const scene_ch2_6 = {
       },
       {
         fx: "door",
+        musicVolume: 1.0,
+        musicVolDelay: 2.0,
         bg: "./assets/story/ch2/14_masha_bitter_fallout.webp",
         sprite: null,
         cam: "zoom-slow",
@@ -105,7 +109,6 @@ export const scene_ch2_6 = {
         bg: "./assets/story/ch2/15_mc_packs_leaves.webp",
         sprite: null,
         cam: "zoom-slow",
-        fx: "cloth",
         role: "mc",
         speaker: "{mc}",
         portraitMood: "tense",
@@ -120,7 +123,9 @@ export const scene_ch2_6 = {
       },
       {
         sprite: null,
-        fx: "door",
+        music: null,
+        musicFadeOut: 2.5,
+        fx: "elevator",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "tense",

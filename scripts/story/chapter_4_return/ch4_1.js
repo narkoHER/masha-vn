@@ -14,7 +14,12 @@ export const scene_ch4_1 = {
         cam: "zoom-slow",
         fxShader: "none",
         ambience: "penthouse",
-        fx: "door",
+        ambienceFadeIn: 1.2,
+        ambienceFadeOut: 1.0,
+        music: "masha_cafe_warm",
+        musicFadeOut: 2.5,
+        musicFadeIn: 3.0,
+        fx: "door_open",
         effect: (s) => {
           s.currentChapter = 4;
         },
@@ -32,7 +37,6 @@ export const scene_ch4_1 = {
         bg: "./assets/locations/penthouse/livingroom/night_clear.webp",
         sprite: "./assets/sprites/masha/evening_warm.webp",
         cam: "none",
-        fx: "cloth",
         role: "masha",
         speaker: "Маша",
         text: "Слушай, {mc_dim}… Я правда рада, что ты остыл и вернулся, а не потащился куда-то на ночь глядя. Утром всё навалилось разом — я накричала лишнего. Давай просто закроем это утро, договорились?"
@@ -93,7 +97,8 @@ export const scene_ch4_1 = {
       {
         bg: "./assets/locations/penthouse/livingroom/night_clear.webp",
         sprite: "./assets/sprites/masha/evening_hurry.webp",
-        fx: "heartbeat",
+        musicVolume: 0.45,
+        musicVolDelay: 1.5,
         role: "mc",
         speaker: "{mc}",
         portraitMood: "tense",
@@ -134,7 +139,8 @@ export const scene_ch4_1 = {
         bg: "./assets/story/ch4/02_masha_shows_guest_room.webp",
         sprite: null,
         cam: "zoom-slow",
-        fx: "door",
+        musicVolume: 0.9,
+        musicVolDelay: 1.5,
         role: "masha",
         speaker: "Маша",
         text: "И между прочим, Соколов: вчера я в спешке бросила тебя на диване, как бездомного котёнка. Больше такого не будет! Вот твоя отдельная гостевая — нормальная кровать, вид на Сити, дверь напротив моей спальни. Чтобы сегодня спал как человек!"
@@ -160,6 +166,8 @@ export const scene_ch4_1 = {
         text: "Не язви, Соколов! У тебя теперь собственная дверь с защёлкой — и, кстати, можешь уже перестать сверлить взглядом мои бретельки, пока я сама не передумала ехать."
       },
       {
+        musicVolume: 0.3,
+        musicVolDelay: 1.0,
         fx: "phone_buzz",
         sprite: "./assets/sprites/masha/evening_hurry.webp",
         role: "mct",
@@ -175,7 +183,12 @@ export const scene_ch4_1 = {
       },
       {
         sprite: null,
-        fx: "door",
+        music: null,
+        musicFadeOut: 2.5,
+        fx: [
+          { name: "heels", volume: 0.7 },
+          { name: "door", delay: 1.4, volume: 0.8 }
+        ],
         role: "mct",
         speaker: "{mc}",
         portraitMood: "tense",

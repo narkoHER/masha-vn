@@ -13,13 +13,16 @@ export const scene_ch2_2 = {
         sprite: null,
         cam: "zoom-slow",
         fxShader: "morning_sun",
+        music: "lenka_shark",
+        musicFadeIn: 2.5,
+        ambience: "morning",
+        ambienceVolume: 0.65,
         role: "lenka",
         speaker: "Ленка",
         portraitMood: "lenka",
         text: "Ну вот, деловая колбаса ускакала. Садись давай, Соколов, чего стоишь как часовой. Дай угадаю с одного раза: какую сказку она тебе вчера напела? Что продаёт пентхаусы в Москва-Сити, а квартирку снимает по знакомству у подружки из Дубая?"
       },
       {
-        fx: "heartbeat",
         role: "mct",
         speaker: "{mc}",
         portraitMood: "calm",

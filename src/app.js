@@ -1,4 +1,4 @@
-import { sound } from "./audio.js?v=5.7";
+import { sound } from "./audio.js?v=5.9";
 import { FxEngine } from "./fx.js?v=5.7";
 import {
   ITEMS_CATALOG,
@@ -9,8 +9,8 @@ import {
   countExploredSandboxGoals,
   getHotspotSequence,
   buildPostPhoneUnlockSequence
-} from "../scripts/sandbox/penthouse_free_roam.js?v=5.7";
-import { buildFullStoryScript } from "../scripts/story/index.js?v=5.7";
+} from "../scripts/sandbox/penthouse_free_roam.js?v=5.9";
+import { buildFullStoryScript } from "../scripts/story/index.js?v=5.9";
 
 // Условная подгрузка полифилла Popover API строго по современному стандарту
 let popoverReadyPromise = Promise.resolve();
@@ -53,7 +53,105 @@ function isStoryCgBg(bgPath) {
   return normalizeDevGameRel(bgPath).startsWith("story/");
 }
 
-const ASSET_BUILD_VERSION = "5.7";
+const ASSET_BUILD_VERSION = "5.9";
+
+const BLOCK_AUDIO_DEFAULTS = {
+  Intro_1: { music: "rain_departure", ambience: "rain" },
+  Intro_1_katya_alpha: { music: "rain_departure", ambience: "rain" },
+  Intro_1_katya_vanilla: { music: "rain_departure", ambience: "rain" },
+  Intro_1_after_katya: { music: "rain_departure", ambience: "rain" },
+  Intro_2: { music: "moscow_dusk", ambience: "car" },
+  Intro_2_fantasy_a: { music: "moscow_dusk", ambience: "car" },
+  Intro_2_fantasy_b: { music: "moscow_dusk", ambience: "car" },
+  Intro_2_arrive: { music: "moscow_dusk", ambience: "car" },
+  Intro_3: { music: "masha_cafe_warm", ambience: "rain" },
+  Intro_3_trap_pass: { music: "masha_cafe_warm", ambience: "rain" },
+  Intro_3_trap_slip: { music: "masha_cafe_warm", ambience: "rain" },
+  Intro_3_hug: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_3_cafe_hub: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_3_topic_veronika: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_3_topic_father: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_3_topic_job: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_3_depart: { music: "masha_cafe_warm", ambience: "cafe" },
+  Intro_4: { music: "porsche_night", ambience: "rain" },
+  Intro_5: { music: null, ambience: "penthouse" },
+  Intro_5_sleep: { music: "masha_velvet_night", ambience: "penthouse" },
+  Intro_5_awake: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_cards_win: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_cards_miss: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_sofa_choice: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_alpha: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_vanilla: { music: "masha_cards_lounge", ambience: "penthouse" },
+  Intro_5_end: { music: null, ambience: "penthouse" },
+  Intro_6: { music: "morning_penthouse", ambience: "morning" },
+  Intro_6_shower_look: { music: null, ambience: "morning" },
+  Intro_6_shower_leave: { music: null, ambience: "morning" },
+  Intro_6_high_loyalty: { music: "morning_penthouse", ambience: "morning" },
+  Intro_6_low_loyalty: { music: null, ambience: "morning" },
+  Intro_6_kitchen_finale: { music: "noir_conspiracy", ambience: "morning" },
+  Ch2_1: { music: "morning_penthouse", ambience: "morning" },
+  Ch2_1_alpha: { music: "morning_penthouse", ambience: "morning" },
+  Ch2_1_vanilla: { music: "morning_penthouse", ambience: "morning" },
+  Ch2_1_call: { music: "morning_penthouse", ambience: "morning" },
+  Ch2_2: { music: "lenka_shark", ambience: "morning" },
+  Ch2_2_press: { music: "lenka_shark", ambience: "morning" },
+  Ch2_2_defend: { music: "lenka_shark", ambience: "morning" },
+  Ch2_3: { music: "lenka_shark", ambience: "morning" },
+  Ch2_4: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_boobs_offer: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_touch_chest: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_lift_top: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_lap_bulge_route: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_straddle_climax: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_dom_throat: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_dom_lap: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_ride_climax: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_ass_grab: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_ride_close: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_yielded: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_4_resisted: { music: "lenka_seduction", ambience: "morning" },
+  Ch2_5_caught: { music: "drama_heartbreak", ambience: "morning" },
+  Ch2_5_defend_alpha: { music: "drama_heartbreak", ambience: "morning" },
+  Ch2_5_defend_vanilla: { music: "drama_heartbreak", ambience: "morning" },
+  Ch2_6_high_trust: { music: "drama_heartbreak", ambience: "morning" },
+  Ch2_6_low_trust: { music: "drama_heartbreak", ambience: "morning" },
+  Ch2_6_exit: { music: "drama_heartbreak", ambience: "morning" },
+  Ch3_1: { music: "moscow_dusk", ambience: "city" },
+  Ch3_2: { music: "katya_park_sun", ambience: "park" },
+  Ch3_2_alpha: { music: "katya_park_sun", ambience: "park" },
+  Ch3_2_vanilla: { music: "katya_park_sun", ambience: "park" },
+  Ch3_2_birthday: { music: "katya_park_sun", ambience: "park" },
+  Ch3_2_flowers: { music: "katya_park_sun", ambience: "park" },
+  Ch3_2_bold_date: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_hands_alpha: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_hands_vanilla: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_bakery: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_wipe_lip: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_napkin: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_bun_drop: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_restroom_peek: { music: "masha_velvet_night", ambience: "park" },
+  Ch3_3_restroom_tact: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_restroom_exit: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_exit_peeked: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_exit_tact: { music: "katya_park_sun", ambience: "park" },
+  Ch3_3_to_pond: { music: null, ambience: "park" },
+  Ch3_4: { music: "noir_conspiracy", ambience: "park" },
+  Ch3_5: { music: "katya_park_sun", ambience: "city" },
+  Ch4_1: { music: "masha_cafe_warm", ambience: "penthouse" },
+  Ch4_1_probe: { music: "masha_cafe_warm", ambience: "penthouse" },
+  Ch4_1_accept: { music: "masha_cafe_warm", ambience: "penthouse" },
+  Ch4_1_guest_room: { music: "masha_cafe_warm", ambience: "penthouse" },
+  Ch4_2: { music: "insomnia_pulse", ambience: "penthouse" },
+  Ch4_2_fantasy_katya: { music: "katya_dream", ambience: "penthouse" },
+  Ch4_2_fantasy_masha: { music: "masha_velvet_night", ambience: "penthouse" },
+  Ch4_2_fantasy_lenka: { music: "lenka_seduction", ambience: "penthouse" },
+  Ch4_2_finale: { music: "title_main", ambience: "penthouse" }
+};
+
+function getBlockAudioDefaults(blockId) {
+  return BLOCK_AUDIO_DEFAULTS[blockId] || { music: null, ambience: "penthouse" };
+}
 
 function withDevVersion(rawPath) {
   if (!rawPath) return rawPath;
@@ -193,20 +291,44 @@ function haptic(type = "light") {
 }
 
 // ==================== НАЧАЛЬНЫЙ GAMESTATE V2 И СОХРАНЕНИЯ ====================
+function clampUnitVol(val, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(1, n));
+}
+
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        // При первом запуске строго muted: true
-        muted: typeof parsed.muted === "boolean" ? parsed.muted : true,
+      const hasAudioV2 = Boolean(parsed.audioEngineV2);
+      const next = {
+        muted: hasAudioV2 && typeof parsed.muted === "boolean" ? parsed.muted : false,
         textSpeed: parsed.textSpeed === "instant" ? "instant" : "smooth",
-        motionPaused: Boolean(parsed.motionPaused)
+        motionPaused: Boolean(parsed.motionPaused),
+        musicVol: clampUnitVol(parsed.musicVol, 0.8),
+        ambienceVol: clampUnitVol(parsed.ambienceVol, 0.75),
+        sfxVol: clampUnitVol(parsed.sfxVol, 0.85),
+        audioEngineV2: true
       };
+      if (!hasAudioV2) {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+        } catch {}
+      }
+      return next;
     }
   } catch {}
-  return { muted: true, textSpeed: "smooth", motionPaused: false };
+  return {
+    muted: false,
+    textSpeed: "smooth",
+    motionPaused: false,
+    musicVol: 0.8,
+    ambienceVol: 0.75,
+    sfxVol: 0.85,
+    audioEngineV2: true
+  };
 }
 
 function savePrefs() {
@@ -229,6 +351,10 @@ function createInitialState(playerName = "Артём") {
     lastCam: "zoom-slow",
     lastFxShader: "rain_exterior",
     lastAmbience: "rain",
+    lastAmbienceVolume: 1.0,
+    lastMusic: "rain_departure",
+    lastMusicVolume: 1.0,
+    lastMusicFilter: "none",
     lastSprite: null,
     lastSprites: null,
     lastVideo: null,
@@ -336,9 +462,24 @@ function hydrateState(saved) {
       saved?.mode === "sandbox" ||
       (Boolean(saved?.blockId) && !/^Intro_[12](?:_|$)/.test(String(saved.blockId)));
   }
+  const blockAudio = getBlockAudioDefaults(saved?.blockId);
+  const lastMusic =
+    saved?.lastMusic !== undefined
+      ? saved.lastMusic
+      : saved?.mode === "sandbox"
+        ? "penthouse_mystery"
+        : blockAudio.music;
+  const lastAmbience =
+    saved?.lastAmbience !== undefined
+      ? saved.lastAmbience
+      : saved?.mode === "sandbox"
+        ? "penthouse"
+        : blockAudio.ambience;
   return {
     ...base,
     ...saved,
+    lastMusic,
+    lastAmbience,
     player: { ...base.player, ...(saved.player || {}) },
     masha: { ...base.masha, ...(saved.masha || {}) },
     relations: { ...base.relations, ...(saved.relations || {}) },
@@ -463,6 +604,7 @@ const dom = {
   gameScreen: document.getElementById("gameScreen"),
 
   titleSoundBtn: document.getElementById("titleSoundBtn"),
+  gameSoundBtn: document.getElementById("gameSoundBtn"),
   btnContinue: document.getElementById("btnContinue"),
   continueMeta: document.getElementById("continueMeta"),
   titleSecondaryRow: document.getElementById("titleSecondaryRow"),
@@ -558,6 +700,13 @@ const dom = {
   menuSettingsPane: document.getElementById("menuSettingsPane"),
   backlogList: document.getElementById("backlogList"),
   btnMenuSoundToggle: document.getElementById("btnMenuSoundToggle"),
+  audioMixerGroup: document.getElementById("audioMixerGroup"),
+  sliderMusicVol: document.getElementById("sliderMusicVol"),
+  valMusicVol: document.getElementById("valMusicVol"),
+  sliderAmbienceVol: document.getElementById("sliderAmbienceVol"),
+  valAmbienceVol: document.getElementById("valAmbienceVol"),
+  sliderSfxVol: document.getElementById("sliderSfxVol"),
+  valSfxVol: document.getElementById("valSfxVol"),
   btnTextSpeedToggle: document.getElementById("btnTextSpeedToggle"),
   btnMenuMotionToggle: document.getElementById("btnMenuMotionToggle"),
   btnMenuEpisodes: document.getElementById("btnMenuEpisodes"),
@@ -961,6 +1110,31 @@ const scriptApi = {
     enqueueToast(message, tone);
   },
 
+  music(trackId, opts = {}) {
+    state.lastMusic = trackId || null;
+    state.lastMusicVolume = typeof opts?.volume === "number" ? opts.volume : 1.0;
+    state.lastMusicFilter = opts?.filter || "none";
+    sound.setMusic(trackId, opts);
+  },
+
+  stopMusic(fadeOut = 2.0) {
+    state.lastMusic = null;
+    state.lastMusicVolume = 1.0;
+    state.lastMusicFilter = "none";
+    sound.stopMusic(fadeOut);
+  },
+
+  duckMusic(level = 0.35, delay = 1.5) {
+    state.lastMusicVolume = level;
+    sound.setMusicDuck(level, delay);
+  },
+
+  ambience(presetId, opts = {}) {
+    state.lastAmbience = presetId || null;
+    state.lastAmbienceVolume = typeof opts?.volume === "number" ? opts.volume : 1.0;
+    sound.setAmbience(presetId, opts);
+  },
+
   fx(sfxName) {
     if (sfxName) sound.play(sfxName);
   },
@@ -972,13 +1146,13 @@ const scriptApi = {
   }
 };
 
-// ==================== ЗВУК И КНОПКИ АУДИО (DEFAULT MUTED: TRUE) ====================
+// ==================== ЗВУК И КНОПКИ АУДИО (3-КАНАЛЬНЫЙ МИКШЕР AMNESIA) ====================
 function syncSoundUi() {
   const isUnmuted = !sound.muted;
   const pressedVal = isUnmuted ? "true" : "false";
   const label = isUnmuted ? "Выключить звук" : "Включить звук";
 
-  [dom.titleSoundBtn].forEach((btn) => {
+  [dom.titleSoundBtn, dom.gameSoundBtn].forEach((btn) => {
     if (!btn) return;
     btn.setAttribute("aria-pressed", pressedVal);
     btn.setAttribute("aria-label", label);
@@ -987,19 +1161,83 @@ function syncSoundUi() {
   if (dom.btnMenuSoundToggle) {
     dom.btnMenuSoundToggle.textContent = isUnmuted ? "Включён" : "Выключен";
   }
+
+  dom.audioMixerGroup?.classList.toggle("is-muted", !isUnmuted);
+
+  const mPct = Math.round((prefs.musicVol ?? 0.8) * 100);
+  const aPct = Math.round((prefs.ambienceVol ?? 0.75) * 100);
+  const sPct = Math.round((prefs.sfxVol ?? 0.85) * 100);
+
+  if (dom.sliderMusicVol) dom.sliderMusicVol.value = String(mPct);
+  if (dom.valMusicVol) dom.valMusicVol.textContent = `${mPct}%`;
+  if (dom.sliderAmbienceVol) dom.sliderAmbienceVol.value = String(aPct);
+  if (dom.valAmbienceVol) dom.valAmbienceVol.textContent = `${aPct}%`;
+  if (dom.sliderSfxVol) dom.sliderSfxVol.value = String(sPct);
+  if (dom.valSfxVol) dom.valSfxVol.textContent = `${sPct}%`;
 }
 
-function toggleGlobalSound() {
+function resumeCurrentScreenAudio() {
+  if (!dom.gameScreen?.classList.contains("active")) {
+    sound.stopAmbience(1.0);
+    sound.setMusic("title_main", { fadeIn: 2.2, fadeOut: 1.5, volume: 0.9 });
+    return;
+  }
+
+  if (state.mode === "epilogue" || state.prologueCompleted) {
+    sound.stopAmbience(1.0);
+    sound.setMusic("title_main", { fadeIn: 2.5, fadeOut: 2.0, volume: 0.85 });
+    return;
+  }
+
+  if (state.lastMusic) {
+    sound.setMusic(state.lastMusic, {
+      fadeIn: 2.0,
+      fadeOut: 1.5,
+      volume: state.lastMusicVolume ?? 1.0,
+      filter: state.lastMusicFilter || "none"
+    });
+  }
+  if (state.lastAmbience) {
+    sound.setAmbience(state.lastAmbience, {
+      fadeIn: 1.2,
+      fadeOut: 1.0,
+      volume: state.lastAmbienceVolume ?? 1.0
+    });
+  }
+}
+
+function bindSoundUnlock() {
+  const onFirstGesture = (e) => {
+    if (e?.target?.closest?.("#titleSoundBtn, #gameSoundBtn, #btnMenuSoundToggle")) return;
+    sound.unlock();
+    if (!sound.muted && !sound.currentMusic) {
+      resumeCurrentScreenAudio();
+    }
+    if (sound.unlocked && (!sound.ctx || sound.ctx.state === "running")) {
+      document.removeEventListener("pointerdown", onFirstGesture, true);
+      document.removeEventListener("touchend", onFirstGesture, true);
+      document.removeEventListener("click", onFirstGesture, true);
+      document.removeEventListener("keydown", onFirstGesture, true);
+    }
+  };
+  document.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+  document.addEventListener("touchend", onFirstGesture, { capture: true, passive: true });
+  document.addEventListener("click", onFirstGesture, { capture: true, passive: true });
+  document.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
+}
+
+function toggleGlobalSound(e) {
+  e?.stopPropagation?.();
   const nowMuted = sound.toggleMute();
   prefs.muted = nowMuted;
   savePrefs();
   syncSoundUi();
 
   if (!nowMuted) {
-    sound.play("tap");
-    if (dom.gameScreen.classList.contains("active") && state.lastAmbience) {
-      sound.setAmbience(state.lastAmbience);
+    if (!sound.currentMusic && !sound.currentAmbience) {
+      resumeCurrentScreenAudio();
     }
+    sound.play("tap");
   }
   haptic("light");
 }
@@ -1798,6 +2036,7 @@ function renderDialogueLine(step) {
 function renderChoicePanel(choices) {
   activeChoices = choices;
   stopTyping(true);
+  sound.setChoiceDuck(true);
 
   dom.choicePanel.innerHTML = "";
   if (lastSpokenContext) {
@@ -1826,6 +2065,7 @@ function handleChoicePick(choice) {
   activeChoices = null;
   dom.choiceWrap.hidden = true;
 
+  sound.setChoiceDuck(false);
   sound.play("choice");
   haptic("light");
 
@@ -1856,6 +2096,14 @@ function handleChoicePick(choice) {
 function isIndoorSceneContext(loc = "", bg = "") {
   const l = String(loc).toUpperCase();
   const b = String(bg).toLowerCase();
+  if (
+    b.includes("porsche_") ||
+    b.includes("trolleybus") ||
+    b.includes("bus_stop") ||
+    l.includes("САДОВОЕ")
+  ) {
+    return false;
+  }
   if (
     l.includes("КОФЕЙНЯ") ||
     l.includes("ПРЕСНЯ") ||
@@ -1945,9 +2193,59 @@ function applyStepPresentation(step) {
     fxEngine?.setMode(step.fxShader);
   }
 
-  if (step.ambience) {
-    state.lastAmbience = step.ambience;
-    sound.setAmbience(step.ambience);
+  if (Object.prototype.hasOwnProperty.call(step, "music")) {
+    if (step.music === null) {
+      state.lastMusic = null;
+      state.lastMusicVolume = typeof step.musicVolume === "number" ? step.musicVolume : 1.0;
+      state.lastMusicFilter = "none";
+      sound.stopMusic(step.musicFadeOut ?? 2.5);
+    } else if (step.music) {
+      const targetVol = typeof step.musicVolume === "number" ? step.musicVolume : 1.0;
+      const targetFilter = step.musicFilter || "none";
+      state.lastMusic = step.music;
+      state.lastMusicVolume = targetVol;
+      state.lastMusicFilter = targetFilter;
+      sound.setMusic(step.music, {
+        fadeIn: step.musicFadeIn ?? 3.0,
+        fadeOut: step.musicFadeOut ?? 2.0,
+        volume: targetVol,
+        volDelay: step.musicVolDelay ?? 1.5,
+        filter: targetFilter
+      });
+    }
+  } else {
+    if (typeof step.musicVolume === "number") {
+      state.lastMusicVolume = step.musicVolume;
+      sound.setMusicDuck(step.musicVolume, step.musicVolDelay ?? 1.5);
+    }
+    if (step.musicFilter) {
+      state.lastMusicFilter = step.musicFilter;
+      sound.setMusicFilter(step.musicFilter, step.musicFilterDelay ?? 0.8);
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(step, "ambience")) {
+    if (step.ambience === null) {
+      state.lastAmbience = null;
+      state.lastAmbienceVolume = 1.0;
+      sound.stopAmbience(step.ambienceFadeOut ?? 1.0);
+    } else if (step.ambience) {
+      const targetAmbVol = typeof step.ambienceVolume === "number" ? step.ambienceVolume : 1.0;
+      state.lastAmbience = step.ambience;
+      state.lastAmbienceVolume = targetAmbVol;
+      sound.setAmbience(step.ambience, {
+        fadeIn: step.ambienceFadeIn ?? 1.0,
+        fadeOut: step.ambienceFadeOut ?? 1.0,
+        volume: targetAmbVol
+      });
+    }
+  } else if (typeof step.ambienceVolume === "number" && state.lastAmbience) {
+    state.lastAmbienceVolume = step.ambienceVolume;
+    sound.setAmbience(state.lastAmbience, {
+      fadeIn: step.ambienceFadeIn ?? 0.8,
+      fadeOut: step.ambienceFadeOut ?? 0.8,
+      volume: step.ambienceVolume
+    });
   }
 
   // Строгая защита: при входе в любое помещение автоматически выключаем уличный дождь (шейдер и звук)
@@ -1956,12 +2254,13 @@ function applyStepPresentation(step) {
       state.lastFxShader = "none";
       fxEngine?.setMode("none");
     }
-    if (state.lastAmbience === "rain" || state.lastAmbience === "trolleybus") {
+    if (state.lastAmbience === "rain" || state.lastAmbience === "trolleybus" || state.lastAmbience === "car") {
       const nextIndoorAmbience = String(state.location).toUpperCase().includes("КОФЕЙНЯ")
         ? "cafe"
         : "penthouse";
       state.lastAmbience = nextIndoorAmbience;
-      sound.setAmbience(nextIndoorAmbience);
+      state.lastAmbienceVolume = 1.0;
+      sound.setAmbience(nextIndoorAmbience, { fadeIn: 1.0, fadeOut: 1.0, volume: 1.0 });
     }
   }
 
@@ -1989,6 +2288,7 @@ function jumpToStoryBlock(blockId, opts = {}) {
   if (!SCRIPT[blockId]) return;
   if (!opts.skipHistory) pushDevHistorySnapshot();
   activeChoices = null;
+  sound.setChoiceDuck(false);
   if (dom.choiceWrap) dom.choiceWrap.hidden = true;
   state.mode = "story";
   state.blockId = blockId;
@@ -2001,6 +2301,7 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
   if (!block || block.length === 0) return;
   if (!opts.skipHistory) pushDevHistorySnapshot();
   activeChoices = null;
+  sound.setChoiceDuck(false);
   if (dom.choiceWrap) dom.choiceWrap.hidden = true;
   if (!dom.gameScreen.classList.contains("active")) showScreen("game");
   state.started = true;
@@ -2012,6 +2313,7 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
   applyIncomingCard(null);
 
   const clamped = clamp(Number(targetStepIndex) || 0, 0, block.length - 1);
+  const blockAudioDefaults = getBlockAudioDefaults(blockId);
   let visBg = state.lastBg;
   let visCam = "none";
   let visLoc = state.location;
@@ -2022,6 +2324,11 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
   let visVideoMode = "loop";
   let visVideoEndBg = null;
   let visFx = null;
+  let visMusic = blockAudioDefaults.music ?? state.lastMusic ?? null;
+  let visMusicVol = 1.0;
+  let visMusicFilter = "none";
+  let visAmbience = blockAudioDefaults.ambience ?? state.lastAmbience ?? null;
+  let visAmbienceVol = 1.0;
 
   for (let i = 0; i <= clamped; i += 1) {
     const s = block[i];
@@ -2077,6 +2384,35 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
       }
     }
     if (s.fxShader) visFx = s.fxShader;
+
+    if (i < clamped) {
+      if (Object.prototype.hasOwnProperty.call(s, "music")) {
+        if (s.music === null) {
+          visMusic = null;
+          visMusicVol = typeof s.musicVolume === "number" ? s.musicVolume : 1.0;
+          visMusicFilter = "none";
+        } else if (s.music) {
+          visMusic = s.music;
+          visMusicVol = typeof s.musicVolume === "number" ? s.musicVolume : 1.0;
+          visMusicFilter = s.musicFilter || "none";
+        }
+      } else {
+        if (typeof s.musicVolume === "number") visMusicVol = s.musicVolume;
+        if (s.musicFilter) visMusicFilter = s.musicFilter;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(s, "ambience")) {
+        if (s.ambience === null) {
+          visAmbience = null;
+          visAmbienceVol = 1.0;
+        } else if (s.ambience) {
+          visAmbience = s.ambience;
+          visAmbienceVol = typeof s.ambienceVolume === "number" ? s.ambienceVolume : 1.0;
+        }
+      } else if (typeof s.ambienceVolume === "number" && visAmbience) {
+        visAmbienceVol = s.ambienceVolume;
+      }
+    }
   }
 
   if (isStoryCgBg(visBg)) {
@@ -2103,6 +2439,40 @@ function jumpToStoryStep(blockId, targetStepIndex = 0, opts = {}) {
   if (visFx) {
     state.lastFxShader = visFx;
     fxEngine?.setMode(visFx);
+  }
+
+  const clampedStep = block[clamped] || {};
+  if (!Object.prototype.hasOwnProperty.call(clampedStep, "music")) {
+    state.lastMusic = visMusic;
+    state.lastMusicVolume = visMusicVol;
+    state.lastMusicFilter = visMusicFilter;
+    if (visMusic) {
+      sound.setMusic(visMusic, {
+        fadeIn: 1.5,
+        fadeOut: 1.0,
+        volume: visMusicVol,
+        volDelay: 0.4,
+        filter: visMusicFilter
+      });
+    } else {
+      sound.stopMusic(0.8);
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(clampedStep, "ambience")) {
+    if (
+      isIndoorSceneContext(visLoc, visBg) &&
+      (visAmbience === "rain" || visAmbience === "trolleybus" || visAmbience === "car")
+    ) {
+      visAmbience = String(visLoc).toUpperCase().includes("КОФЕЙНЯ") ? "cafe" : "penthouse";
+      visAmbienceVol = 1.0;
+    }
+    state.lastAmbience = visAmbience;
+    state.lastAmbienceVolume = visAmbienceVol;
+    if (visAmbience) {
+      sound.setAmbience(visAmbience, { fadeIn: 1.0, fadeOut: 0.8, volume: visAmbienceVol });
+    } else {
+      sound.stopAmbience(0.8);
+    }
   }
 
   state.stepIndex = clamped;
@@ -2135,6 +2505,7 @@ function preloadUpcomingStoryAssets(blockId, stepIndex) {
     if (s.sprite) void resolveAssetUrl(s.sprite);
     if (s.sprites?.left) void resolveAssetUrl(s.sprites.left);
     if (s.sprites?.right) void resolveAssetUrl(s.sprites.right);
+    if (s.music) sound.preloadMusic(s.music);
   }
 }
 
@@ -2277,8 +2648,15 @@ function enterPenthouseSandbox(roomId = "living") {
   dom.roomPropsLayer.hidden = false;
   dom.gameScreen.classList.remove("is-inspecting-spot");
 
-  sound.setAmbience("penthouse");
+  sound.setChoiceDuck(false);
+  state.lastMusic = "penthouse_mystery";
+  state.lastMusicVolume = 1.0;
+  state.lastMusicFilter = "none";
+  sound.setMusic("penthouse_mystery", { fadeIn: 3.0, fadeOut: 2.0, volume: 1.0 });
+
   state.lastAmbience = "penthouse";
+  state.lastAmbienceVolume = 1.0;
+  sound.setAmbience("penthouse", { fadeIn: 1.2, fadeOut: 1.0, volume: 1.0 });
 
   renderSandboxRoom(state.sandbox.currentRoom);
   saveGame();
@@ -3116,6 +3494,11 @@ function renderBacklogList() {
 function completePrologueFinale() {
   state.prologueCompleted = true;
   state.mode = "epilogue";
+  sound.setChoiceDuck(false);
+  state.lastMusic = "title_main";
+  state.lastMusicVolume = 0.85;
+  state.lastMusicFilter = "none";
+  sound.setMusic("title_main", { fadeIn: 3.0, fadeOut: 2.0, volume: 0.85 });
   applyStageSprite(null);
   applyStageSprites(null);
   applyPropOverlay(null);
@@ -3238,7 +3621,9 @@ function showScreen(screenName) {
   setCleanFrame(false);
 
   if (!isGame) {
-    sound.stopAmbience();
+    sound.setChoiceDuck(false);
+    sound.stopAmbience(1.0);
+    sound.setMusic("title_main", { fadeIn: 2.2, fadeOut: 1.5, volume: 0.9 });
     stopStageVideoDom();
     applyStageSprite(null);
     applyStageSprites(null);
@@ -3324,6 +3709,12 @@ function startChapterDirectJump(targetBlockId) {
   state.lastSprites = null;
   state.lastVideo = null;
   state.lastVideoEndBg = null;
+  const defAudio = getBlockAudioDefaults(targetBlockId);
+  state.lastMusic = defAudio.music;
+  state.lastMusicVolume = 1.0;
+  state.lastMusicFilter = "none";
+  state.lastAmbience = defAudio.ambience;
+  state.lastAmbienceVolume = 1.0;
   stopStageVideoDom();
   applyStageSprite(null);
   applyStageSprites(null);
@@ -3353,8 +3744,20 @@ function resumeSavedGame() {
   dom.hudLocationBadge.textContent = state.location || "МОСКВА";
   showScreen("game");
 
+  if (state.lastMusic) {
+    sound.setMusic(state.lastMusic, {
+      fadeIn: 2.0,
+      fadeOut: 1.5,
+      volume: state.lastMusicVolume ?? 1.0,
+      filter: state.lastMusicFilter || "none"
+    });
+  }
   if (state.lastAmbience) {
-    sound.setAmbience(state.lastAmbience);
+    sound.setAmbience(state.lastAmbience, {
+      fadeIn: 1.2,
+      fadeOut: 1.0,
+      volume: state.lastAmbienceVolume ?? 1.0
+    });
   }
 
   if (state.mode === "sandbox") {
@@ -3385,8 +3788,30 @@ function resumeSavedGame() {
 // ==================== СОБЫТИЯ ИНТЕРФЕЙСА И КЛАВИАТУРЫ ====================
 function bindEvents() {
   dom.titleSoundBtn?.addEventListener("click", toggleGlobalSound);
+  dom.gameSoundBtn?.addEventListener("click", toggleGlobalSound);
   dom.btnMenuSoundToggle?.addEventListener("click", toggleGlobalSound);
   dom.btnMenuMotionToggle?.addEventListener("click", toggleMotionPaused);
+
+  const wireMixerSlider = (inputEl, valEl, channel, prefKey) => {
+    if (!inputEl) return;
+    inputEl.addEventListener("input", (e) => {
+      sound.unlock();
+      const raw = Number(e.target.value);
+      const val = clampUnitVol(Number.isFinite(raw) ? raw / 100 : prefs[prefKey], prefs[prefKey]);
+      prefs[prefKey] = val;
+      sound.setChannelVolume(channel, val);
+      if (valEl) valEl.textContent = `${Math.round(val * 100)}%`;
+      savePrefs();
+    });
+    if (channel === "fx") {
+      inputEl.addEventListener("change", () => {
+        if (!sound.muted) sound.play("tap");
+      });
+    }
+  };
+  wireMixerSlider(dom.sliderMusicVol, dom.valMusicVol, "music", "musicVol");
+  wireMixerSlider(dom.sliderAmbienceVol, dom.valAmbienceVol, "ambience", "ambienceVol");
+  wireMixerSlider(dom.sliderSfxVol, dom.valSfxVol, "fx", "sfxVol");
   window
     .matchMedia?.("(prefers-reduced-motion: reduce)")
     ?.addEventListener?.("change", syncMotionUi);
@@ -3640,6 +4065,8 @@ function installDevBridge() {
         stepIndex: state.stepIndex,
         totalSteps: block.length,
         location: state.location,
+        music: state.lastMusic,
+        ambience: state.lastAmbience,
         bg: state.lastBg,
         sprite: state.lastSprite,
         sprites: state.lastSprites ? { ...state.lastSprites } : null,
@@ -3806,8 +4233,13 @@ function preventDoubleTapZoom() {
 function bootstrap() {
   preventDoubleTapZoom();
   initTelegramMiniApp();
+  sound.setChannelVolume("music", prefs.musicVol);
+  sound.setChannelVolume("ambience", prefs.ambienceVol);
+  sound.setChannelVolume("fx", prefs.sfxVol);
   sound.setMuted(prefs.muted);
   syncSoundUi();
+  bindSoundUnlock();
+  document.addEventListener("visibilitychange", () => sound.handleVisibilityChange());
 
   fxEngine = new FxEngine(dom.fxCanvas);
   setupTitleCoverVideo();
@@ -3839,6 +4271,10 @@ function bootstrap() {
       }
     }
   } catch {}
+
+  if (!dom.gameScreen?.classList.contains("active")) {
+    sound.setMusic("title_main", { fadeIn: 2.5, fadeOut: 1.5, volume: 0.9 });
+  }
 
   const devParam = new URLSearchParams(window.location.search).get("dev");
   if (devParam === "1" || sessionStorage.getItem("masha_dev_mode") === "1") {
